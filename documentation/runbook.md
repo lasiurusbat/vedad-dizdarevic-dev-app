@@ -92,7 +92,7 @@ Other secrets and their sources:
 
 ## Update the CV
 
-1. Edit `cv/data.yaml` (EN and DE sections). Never add a phone number, street address, date of birth or private email: `cv/check.sh` fails the build on those.
+1. Edit `cv/data.yaml` (EN and DE sections). Never add a phone number, street address, date of birth or private email: `cv/check.sh` fails the build on those. Quote any value in a `{ en: ..., de: ... }` mapping that contains a comma: unquoted, YAML splits it and the rest of the title disappears from the PDF without an error (the WhoCalledBack title lost "(in progress)" that way until #167). Read the built PDF, not only the check's result.
 2. Build and check locally (needs `typst`, and `poppler-utils` for the check):
    ```bash
    cv/build.sh && cv/check.sh

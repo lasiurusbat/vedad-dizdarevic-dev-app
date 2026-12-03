@@ -77,7 +77,7 @@ Chromium is covered by Playwright, so Firefox and Safari matter most.
 
 ## 7. CV and profiles
 
-- [ ] Open both CV PDFs from the site. Compare, line by line, with the LinkedIn profile: job titles, dates, employers, skills, languages, diploma.
+- [ ] Open both CV PDFs from the site. Compare, line by line, with the LinkedIn profile: job titles, dates, employers, skills, languages, diploma. LinkedIn needs Sorted as a current position (Founder & Cloud/DevOps Engineer, since Sep 2026) and English and German at C1, as on the CV.
 - [ ] The PDFs contain no phone number, street address, date of birth or private email (the build checks this; look once yourself).
 - [ ] The CV links to `hello@vedad-dizdarevic.dev` and the site address.
 

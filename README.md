@@ -4,7 +4,7 @@ Source for the personal portfolio site of Vedad Dizdarevic, Cloud & DevOps Engin
 
 The site is itself a portfolio project: a static, bilingual (EN/DE) site with infrastructure as code, CI/CD and monitoring. This repo holds the application. Terraform lives in the sibling **infra** repo.
 
-> **Status:** the site is live in English and German, with four case studies (Sorted, Rain Alert, this site, and WhoCalledBack, in progress), a Typst CV, the contact form and a Work with me grid that links each service to the case study section that shows it. Hardening, monitoring and operations are done; the launch phase waits on a device and proofreading pass. Remaining work is in the [implementation plan](documentation/implementation-plan.md) and [next steps](documentation/next-steps.md).
+> **Status:** the site is live in English and German, with four case studies (Sorted, Rain Alert, this site, and WhoCalledBack, in progress), a Typst CV in both languages (Sorted first, as Cloud and DevOps experience), the contact form and a Work with me grid that links each service to the case study section that shows it. Hardening, monitoring and operations are done; the launch phase waits on a device and proofreading pass. Remaining work is in the [implementation plan](documentation/implementation-plan.md) and [next steps](documentation/next-steps.md).
 
 ## Architecture
 

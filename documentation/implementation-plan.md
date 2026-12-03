@@ -255,7 +255,7 @@ Single page with anchored sections, plus a detail page per case study.
 
 ### About
 
-- [x] Short path from 3D/CGI to DevOps (live in EN and DE: decade in 3D/CGI and render pipelines, DataScientest diploma July 2024, Sorted and this site as proof, AWS SAA in progress, games/books/bike/coffee; languages from the CV since 2026-11-07), what you're aiming for, languages, a line of personality (games, books, biking, coffee) _(Audited 2026-11-09: live in EN and DE)_
+- [x] Short path from 3D/CGI to DevOps (live in EN and DE: decade in 3D/CGI and render pipelines, DataScientest diploma July 2024, Sorted and this site as proof, AWS SAA in progress, games/books/bike/coffee; languages from the CV since 2026-11-07, English and German at C1 since 2026-12-03), what you're aiming for, languages, a line of personality (games, books, biking, coffee) _(Audited 2026-11-09: live in EN and DE)_
 - [ ] Optional photo (optimized, with alt text) _(Audited 2026-11-09, still open: no photo on the site)_
 
 ### Work with me
