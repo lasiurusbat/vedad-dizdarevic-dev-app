@@ -2,9 +2,41 @@
 
 Working log for picking up where the last session stopped. Task-level detail stays in [implementation-plan.md](implementation-plan.md), the schedule in [roadmap.md](roadmap.md). Overwrite this file at the end of each session.
 
-## Stopped at: 2026-12-03 (CV reworked after mostly rejections)
+## Stopped at: 2026-12-03, evening (CV merged, LinkedIn half done)
 
-**State:** everything up to #163 is merged; #167 (CV, docs) is open. Ads-Platform #11 (OIDC) is open in that repository.
+**State:** #167 (CV rework) and #168 (Ansible in the CV) are merged; #169 (Udemy certificate in the CV) is open. Ads-Platform #11 (OIDC) is open in that repository. The owner is updating LinkedIn step by step against the CV; done so far: headline, location, Open to work, Sorted as current position (text, skills, two media links), certifications reviewed.
+
+### Next session: to-do
+
+**LinkedIn (owner, Claude checks screenshots against the CV):**
+
+1. **Experience, duplicates.** showroom+ appears twice: "Senior 3D Artist, reINVENT" (s+ logo, Jul 2024 – Oct 2026, Munich, remote) and "Senior 3D Artist, SHOWROOM" (Jul 2024 – 2026). Owner to say whether reINVENT is the employer behind showroom+ and whether the end is August or October 2026; keep one entry. Journee appears twice: delete "Senior Artist, Journee" (Jul 2023 – 2023, −5 mos), keep "Senior Unreal Artist".
+2. **Experience, texts.** Replace the showroom+, Journee and GritWorld descriptions with the CV's one-liners (no "transferable" clauses).
+3. **Certifications.** The diploma's issuer is "DevUniversity France" on LinkedIn but DataScientest on the CV and site (verification link on `document-factory.datascientest.com`): owner to check the diploma. Add skills to each certificate (diploma: DevOps, Terraform, AWS, Kubernetes, CI/CD).
+4. **Skills clean-up.** Delete the mismatches (Engineering change request (ECR), Social Networking, Private Clouds, Max, SQLAlchemy); replace SES, KMS and Gitlab with LinkedIn's list entries and add Amazon ECR; add Ansible, CI/CD, GitHub Actions, IaC, DevOps, Linux, Prometheus, Argo CD, Helm, Cloudflare, PostgreSQL, AWS Lambda, Amazon VPC, Splunk, each linked to Sorted or the diploma; link the unlinked AWS skills to Sorted; keep three 3D skills (Unreal Engine, 3D, Autodesk 3ds Max) and delete the rest.
+5. **About.** Paste the short version (first line "I build and run cloud platforms as code.", Ansible in the tools line, no six weeks, no Azure/GCP claim); set Top skills: AWS, Terraform, Kubernetes, CI/CD, DevOps.
+6. **Projects.** WhoCalledBack (in progress), Rain Alert, the portfolio, SRE-Project; not Sorted (it is Experience).
+7. **Languages.** German and English at Full professional proficiency, Bosnian/Serbian/Croatian native.
+8. **Featured.** The portfolio and `https://vedad-dizdarevic.dev/projects/sorted/` (LinkedIn's preview needed a retry; the Post Inspector forces a fresh fetch).
+9. **Intro.** Website link `https://vedad-dizdarevic.dev` ("Portfolio") and `hello@` in Contact info; decide Open to work visibility (Everyone with the green frame, or Recruiters only).
+10. Optional: a German profile (Claude writes the text), one or two recommendations from former leads.
+
+**Owner, outside LinkedIn:**
+
+- Send Steve the feedback reply that asks which requirements were missing.
+- Merge #169. Merge Ads-Platform #11, then delete its three repository secrets, deactivate the old key in account `135053047465`, and the Terraform-made `Grafana` user's key if that stack still runs.
+- Say whether there is any Azure or GCP experience (course, project, certificate); until then neither is claimed anywhere.
+- Paste the next job ads before applying; keep a log of applications (role, level, CV version, how far it got). The three rejections so far all went out with the old CV.
+- An AWS exam date when there is one.
+
+**Claude, once the owner answers:**
+
+- If showroom+ ended in October 2026 or the employer is named differently: change the CV (EN, DE) to match LinkedIn.
+- If the diploma is issued by DevUniversity: change the CV and `site/src/data/credentials.ts` (EN, DE) to "DataScientest / DevUniversity" or what the diploma says.
+- Optional: Ansible in the site's Skills (`site/src/data/skills.ts`), to match the CV.
+
+### Earlier today
+
 
 - **Why:** the owner still gets mostly rejections. The old CV put all DevOps work under "Projects" and listed only 3D jobs as experience, with "transferable to DevOps" clauses; Sorted's strongest facts (sole engineer, six weeks to live, 22 Terraform tests, keyless releases, GuardDuty scanning, −64% dev cost, monitoring) were only on the site.
 - **#167:** Sorted is the first entry of a new "Cloud and DevOps experience" section after Skills, as "Founder & Cloud/DevOps Engineer" (the owner's own business), with five points from its case study. Profile rewritten and shorter. Further projects cut to one point each, WhoCalledBack to three (cost, pipeline, row-level security); "Additional work" removed. The 3D jobs are "Earlier career", one plain line each. Skills: Cloudflare, GuardDuty, Lambda, Helm and Better Stack in; Windows, Jira, Stripe, React and Express out. English and German at C1, in the CV and About (e2e updated). The WhoCalledBack title had lost "(in progress)" in the published PDF (an unquoted comma in YAML); now quoted. Both PDFs at 2 pages, with room left on page 2.
