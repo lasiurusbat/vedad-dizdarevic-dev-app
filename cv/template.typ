@@ -74,6 +74,16 @@
   #strong(delta: 200, t(s.label)): #t(s.items) \
 ]
 
+== #t(data.labels.devops)
+
+#for e in data.devops {
+  block(above: 0pt, below: 0.75em)[
+    === #t(e.role), #text(weight: 400, e.company) (#link(e.link.url, e.link.text)) #aside(text(fill: muted, t(e.dates)))
+    #t(e.text)
+    #list(..t(e.bullets))
+  ]
+}
+
 == #t(data.labels.projects)
 
 #for p in data.projects {
