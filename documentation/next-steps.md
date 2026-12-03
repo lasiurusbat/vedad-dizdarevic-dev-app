@@ -2,9 +2,18 @@
 
 Working log for picking up where the last session stopped. Task-level detail stays in [implementation-plan.md](implementation-plan.md), the schedule in [roadmap.md](roadmap.md). Overwrite this file at the end of each session.
 
-## Stopped at: 2026-11-24 (EKS first in Skills and the CV; a Dependabot fix)
+## Stopped at: 2026-12-03 (CV reworked after mostly rejections)
 
-**State:** everything up to #159 is merged; #161, #162 and the PR that wrote this section are open. Phase 11 still waits on the owner's device and proofreading pass and on DMARC `p=reject` (about 2026-11-26, see 2026-11-10 below).
+**State:** everything up to #163 is merged; #167 (CV, docs) is open. Ads-Platform #11 (OIDC) is open in that repository.
+
+- **Why:** the owner still gets mostly rejections. The old CV put all DevOps work under "Projects" and listed only 3D jobs as experience, with "transferable to DevOps" clauses; Sorted's strongest facts (sole engineer, six weeks to live, 22 Terraform tests, keyless releases, GuardDuty scanning, −64% dev cost, monitoring) were only on the site.
+- **#167:** Sorted is the first entry of a new "Cloud and DevOps experience" section after Skills, as "Founder & Cloud/DevOps Engineer" (the owner's own business), with five points from its case study. Profile rewritten and shorter. Further projects cut to one point each, WhoCalledBack to three (cost, pipeline, row-level security); "Additional work" removed. The 3D jobs are "Earlier career", one plain line each. Skills: Cloudflare, GuardDuty, Lambda, Helm and Better Stack in; Windows, Jira, Stripe, React and Express out. English and German at C1, in the CV and About (e2e updated). The WhoCalledBack title had lost "(in progress)" in the published PDF (an unquoted comma in YAML); now quoted. Both PDFs at 2 pages, with room left on page 2.
+- **Ads-Platform:** the CV claimed a GitLab pipeline; the repo has GitHub Actions with stored AWS keys, and it is a fork of a course repository. The CV now says so. #11 there adds a deploy role trusted by GitHub OIDC (immutable subject, `main` only, scoped to the ECR repository and the service) and skips the deploy while `AWS_DEPLOY_ROLE_ARN` is unset. Not applied: the stack ran in account `135053047465`, not the shared account. Owner: delete the three repository secrets, deactivate the old key, and the Terraform-made `Grafana` IAM user's key if that stack still runs.
+- **Waiting on the owner:** update LinkedIn to match (Sorted as current position, C1); an AWS exam date when there is one; two or three job ads that rejected the owner, to compare with the CV. `hello@` stays the address on the CV; Outlook may still junk it (see 2026-11-10).
+
+## 2026-11-24: EKS first in Skills and the CV; a Dependabot fix
+
+**State:** everything up to #159 was merged; #161, #162 and the PR that wrote this section were open. Phase 11 still waits on the owner's device and proofreading pass and on DMARC `p=reject` (about 2026-11-26, see 2026-11-10 below).
 
 - **#161:** EKS moves from the end of the Cloud (AWS) skills group to the front, before ECS/Fargate (owner's request).
 - **#162:** the same order in the CV's AWS skills line (EN, DE); both PDFs stay at 2 pages.
