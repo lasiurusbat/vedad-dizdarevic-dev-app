@@ -39,8 +39,8 @@ labels:
   languages: { en: Languages, de: Sprachen }
 
 profile:
-  en: 'Cloud & DevOps engineer. I built and run, alone, the AWS platform behind Sorted, a live commercial SaaS: ECS Fargate, RDS and SES in Terraform, with keyless releases through GitHub Actions. DevOps Engineer diploma (2024), with Kubernetes (EKS, Argo CD) and GitLab CI/CD project work. Before that, a decade of production pipelines in 3D/CGI.'
-  de: 'Cloud- & DevOps-Engineer. Ich habe die AWS-Plattform hinter Sorted, einer live laufenden kommerziellen SaaS, allein aufgebaut und betreibe sie: ECS Fargate, RDS und SES in Terraform, mit schlüssellosen Releases über GitHub Actions. DevOps-Engineer-Diplom (2024) sowie Projektarbeit mit Kubernetes (EKS, Argo CD) und GitLab CI/CD. Davor ein Jahrzehnt Produktionspipelines in 3D/CGI.'
+  en: 'Cloud & DevOps engineer. I built and run, alone, the AWS platform behind Sorted, my own live commercial SaaS: ECS Fargate, RDS and SES in Terraform, with keyless releases through GitHub Actions. DevOps Engineer diploma (2024), with Kubernetes (EKS, Argo CD) and GitLab CI/CD project work. Before that, a decade of production pipelines in 3D/CGI.'
+  de: 'Cloud- & DevOps-Engineer. Ich habe die AWS-Plattform hinter Sorted, meiner eigenen live laufenden kommerziellen SaaS, allein aufgebaut und betreibe sie: ECS Fargate, RDS und SES in Terraform, mit schlüssellosen Releases über GitHub Actions. DevOps-Engineer-Diplom (2024) sowie Projektarbeit mit Kubernetes (EKS, Argo CD) und GitLab CI/CD. Davor ein Jahrzehnt Produktionspipelines in 3D/CGI.'
 
 skills:
   - label: { en: Cloud (AWS), de: Cloud (AWS) }
@@ -77,13 +77,13 @@ skills:
       de: 'Linux-Administration (zertifiziert), Ubuntu; Agile (Scrum & Kanban)'
 
 devops:
-  - role: { en: Cloud & DevOps Engineer, de: Cloud- & DevOps-Engineer }
+  - role: { en: Founder & Cloud/DevOps Engineer, de: Gründer & Cloud-/DevOps-Engineer }
     company: Sorted
     link: { text: sorted.onl, url: 'https://sorted.onl' }
     dates: { en: Sep 2026 – present, de: seit Sep 2026 }
     text:
-      en: 'Sole engineer of a live, commercially available multi-tenant SaaS (email support tickets with AI triage) on AWS eu-central-1. Took it from first commit to live in six weeks.'
-      de: 'Alleiniger Engineer einer live laufenden, kommerziell verfügbaren mandantenfähigen SaaS (E-Mail-Support-Tickets mit KI-Triage) auf AWS eu-central-1. Vom ersten Commit bis live in sechs Wochen.'
+      en: 'My own business, and I am its sole engineer: a live, commercially available multi-tenant SaaS (email support tickets with AI triage) on AWS eu-central-1. Took it from first commit to live in six weeks.'
+      de: 'Mein eigenes Unternehmen, in dem ich der einzige Engineer bin: eine live laufende, kommerziell verfügbare mandantenfähige SaaS (E-Mail-Support-Tickets mit KI-Triage) auf AWS eu-central-1. Vom ersten Commit bis live in sechs Wochen.'
     bullets:
       en:
         - 'Built dev and prod from one Terraform module (VPC across two AZs with private subnets, ALB, ECS Fargate on ARM64, RDS PostgreSQL, SES, S3, KMS, Secrets Manager), checked by 22 offline Terraform tests. Multi-AZ production is designed and switched on by three flags.'
@@ -118,9 +118,13 @@ projects:
     link: { text: whocalledback.com, url: 'https://whocalledback.com' }
     bullets:
       en:
-        - 'One arm64 codebase for a Raspberry Pi 5 and AWS Lambda, with four ports swapped per environment (ElasticMQ/SQS, cron/EventBridge Scheduler, AES-GCM/KMS, none/SES). A push to staging builds images into GHCR with no stored credentials and runs them in hardened Docker Compose behind Tailscale. The AWS phase is designed, not built.'
+        - 'One arm64 codebase for a Raspberry Pi 5 now and AWS Lambda next, with four ports swapped per environment (ElasticMQ/SQS, cron/EventBridge Scheduler, AES-GCM/KMS, none/SES). Phase 1 runs for €0; the AWS phase is designed for a target of about €20 a month, with no VPC or NAT gateway, and is not built yet.'
+        - 'A push to staging builds arm64 images into GHCR with no stored credentials and runs them in hardened Docker Compose (read-only root filesystem, all capabilities dropped) behind Tailscale. CI runs against real Postgres, queue and IMAP containers and fails if any test is skipped.'
+        - 'Tenant isolation is enforced by Postgres row-level security that fails closed; the app roles exist only in migrations, and every process refuses to start with a role that could bypass it. Logs hold IDs and counts, never email content.'
       de:
-        - 'Eine arm64-Codebasis für einen Raspberry Pi 5 und AWS Lambda, mit vier pro Umgebung getauschten Ports (ElasticMQ/SQS, Cron/EventBridge Scheduler, AES-GCM/KMS, keine/SES). Ein Push auf Staging baut Images in die GHCR, ohne gespeicherte Zugangsdaten, und startet sie in gehärtetem Docker Compose hinter Tailscale. Die AWS-Phase ist entworfen, nicht gebaut.'
+        - 'Eine arm64-Codebasis für einen Raspberry Pi 5 jetzt und AWS Lambda danach, mit vier pro Umgebung getauschten Ports (ElasticMQ/SQS, Cron/EventBridge Scheduler, AES-GCM/KMS, keine/SES). Phase 1 läuft für 0 €; die AWS-Phase ist für ein Ziel von etwa 20 € im Monat entworfen, ohne VPC oder NAT-Gateway, und noch nicht gebaut.'
+        - 'Ein Push auf Staging baut arm64-Images in die GHCR, ohne gespeicherte Zugangsdaten, und startet sie in gehärtetem Docker Compose (schreibgeschütztes Root-Dateisystem, alle Capabilities entfernt) hinter Tailscale. Die CI testet gegen echte Postgres-, Queue- und IMAP-Container und schlägt fehl, sobald ein Test übersprungen wird.'
+        - 'Postgres Row-Level Security erzwingt die Mandantentrennung und schließt im Zweifel ab; die App-Rollen entstehen nur in Migrationen, und jeder Prozess startet nicht mit einer Rolle, die sie umgehen könnte. Logs enthalten IDs und Zahlen, nie E-Mail-Inhalte.'
   - title:
       {
         en: This Portfolio — Static Site as a Small Production Platform,
@@ -176,8 +180,8 @@ education:
     - 'Bachelor of Fine Arts — Produktdesign, Akademie der Schönen Künste Sarajevo, 2013–2017'
 
 languages:
-  en: 'Bosnian/Serbian/Croatian (native), English (fluent), German (fluent)'
-  de: 'Bosnisch/Serbisch/Kroatisch (Muttersprache), Englisch (fließend), Deutsch (fließend)'
+  en: 'Bosnian/Serbian/Croatian (native), English (C1), German (C1)'
+  de: 'Bosnisch/Serbisch/Kroatisch (Muttersprache), Englisch (C1), Deutsch (C1)'
 
 experience:
   - role: Senior 3D Artist

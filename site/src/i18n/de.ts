@@ -43,7 +43,7 @@ export const de: Messages = {
     { label: 'Offen für', value: 'Festanstellungen und freiberufliche Projekte' },
     {
       label: 'Sprachen',
-      value: 'Bosnisch/Serbisch/Kroatisch (Muttersprache), Englisch und Deutsch (fließend)',
+      value: 'Bosnisch/Serbisch/Kroatisch (Muttersprache), Englisch und Deutsch (C1)',
     },
     { label: 'Abseits des Terminals', value: 'Spiele, Bücher, ein Fahrrad und zu viel Kaffee' },
   ],

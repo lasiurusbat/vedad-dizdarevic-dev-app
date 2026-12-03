@@ -59,7 +59,7 @@ export const en = {
     { label: 'Training', value: 'DevOps Engineer diploma, DataScientest, July 2024' },
     { label: 'Working towards', value: 'AWS Certified Solutions Architect – Associate' },
     { label: 'Open to', value: 'Full-time roles and freelance work' },
-    { label: 'Languages', value: 'Bosnian/Serbian/Croatian (native), English and German (fluent)' },
+    { label: 'Languages', value: 'Bosnian/Serbian/Croatian (native), English and German (C1)' },
     { label: 'Away from the terminal', value: 'Games, books, a bike and too much coffee' },
   ],
   hireTitle: 'Work with me',
