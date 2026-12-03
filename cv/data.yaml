@@ -49,8 +49,8 @@ skills:
       de: 'EKS, ECS/Fargate, ECR, RDS, ALB, VPC, IAM (OIDC, Least Privilege), S3, KMS, Secrets Manager, SES, SNS, GuardDuty, CloudWatch, EventBridge, Lambda, Elastic Beanstalk'
   - label: { en: Infrastructure as Code, de: Infrastructure as Code }
     items:
-      en: 'Terraform (modules, multi-environment, multi-region, S3 remote state, terraform test with mocked providers)'
-      de: 'Terraform (Module, Multi-Environment, Multi-Region, S3-Remote-State, terraform test mit gemockten Providern)'
+      en: 'Terraform (modules, multi-environment, multi-region, S3 remote state, terraform test with mocked providers), Ansible'
+      de: 'Terraform (Module, Multi-Environment, Multi-Region, S3-Remote-State, terraform test mit gemockten Providern), Ansible'
   - label: { en: Containers & Orchestration, de: Container & Orchestrierung }
     items:
       en: 'Docker (multi-stage builds), Docker Compose, nginx, Kubernetes (EKS), Helm, Argo CD (GitOps)'
