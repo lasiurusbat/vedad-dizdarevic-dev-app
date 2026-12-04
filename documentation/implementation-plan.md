@@ -38,7 +38,7 @@ How to build the site described in [project-scope.md](project-scope.md) with the
 | CI platform | GitHub Actions | Switch to GitLab CI if the flagship repos live on GitLab; the pipeline steps are identical |
 | Domain registrar | Keep current registrar, point nameservers to Cloudflare | Or transfer to Cloudflare Registrar (at-cost pricing) |
 | Mailbox provider | Purelymail | Needed before DMARC goes to `p=reject` |
-| Diagram tool | **React Flow** (`@xyflow/react`) with AWS Architecture Icons | Decided in Phase 0 (replaces D2). Interactive island, higher JS budget on diagram pages only; see [tech-stack.md](tech-stack.md#diagrams) |
+| Diagram tool | **React Flow** (`@xyflow/react`) with AWS Architecture Icons | Decided in Phase 0 (replaces D2). Interactive, mounted by a module script (no Astro island), higher JS budget on diagram pages only; see [tech-stack.md](tech-stack.md#diagrams) |
 | Lambda runtime | Node.js (current LTS), TypeScript | **Confirmed.** Same language as the Worker and site |
 | Third case study | sorted.onl + rainalert.live, plus optionally this site | This site makes a natural third |
 
