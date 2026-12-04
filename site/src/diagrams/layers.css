@@ -1,0 +1,4 @@
+/* React Flow's CSS lives in the `xyflow` layer. It has to sit after Tailwind's reset (`base`) and
+   before `utilities`. This stylesheet can be linked ahead of the site's own, and the first mention
+   of a layer fixes its place, so the whole order is declared here as well as in global.css. */
+@layer theme, base, xyflow, components, utilities;
