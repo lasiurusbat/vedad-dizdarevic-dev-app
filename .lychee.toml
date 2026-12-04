@@ -13,4 +13,7 @@ exclude = [
   '^https://vedad-dizdarevic\.dev',
   # Refuses automated requests (answers 999 or a login wall).
   '^https://(www\.)?linkedin\.com',
+  # Udemy answers 403 to GitHub's runners although the page works in a browser. Only this
+  # certificate is skipped, so open it by hand now and then (site/src/data/credentials.ts).
+  '^https://www\.udemy\.com/certificate/UC-409a5c62-6975-4f5e-8261-7cca40522b39/$',
 ]

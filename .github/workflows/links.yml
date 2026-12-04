@@ -26,11 +26,18 @@ jobs:
           args: --config .lychee.toml --no-progress --root-dir ${{ github.workspace }}/site/dist 'site/dist/**/*.html'
           fail: false
           output: lychee-report.md
-      - name: open an issue when links are broken
+      - name: report broken links in an issue
         if: steps.lychee.outputs.exit_code != 0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # GitHub limits an issue body to 65536 characters.
           head -c 60000 lychee-report.md > lychee-body.md
-          gh issue create --title "Broken external links ($(date -u +%F))" --body-file lychee-body.md
+          # One open issue at a time: a later run comments on it. Only the bot's own issues count.
+          open=$(gh issue list --state open --author 'app/github-actions' --limit 100 --json number,title \
+            --jq '[.[] | select(.title | startswith("Broken external links"))][0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file lychee-body.md
+          else
+            gh issue create --title "Broken external links ($(date -u +%F))" --body-file lychee-body.md
+          fi
