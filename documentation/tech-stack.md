@@ -23,7 +23,7 @@ Browser ──HTTPS──▶ Cloudflare (DNS, CDN, TLS, Worker) ──HTTPS + Si
 | i18n | Astro i18n routing | `/` (EN) and `/de/` (DE), `hreflang` tags |
 | Styling | **Tailwind CSS v4** via `@tailwindcss/vite` | CSS-first config (`@theme` in `global.css`, no `tailwind.config.js`); see [Styling](#styling) |
 | Fonts | Self-hosted (Fontsource) | No Google Fonts CDN (GDPR) |
-| Diagrams | **React Flow** (`@xyflow/react`) + AWS Architecture Icons | Interactive React island (`@astrojs/react`), loaded only on pages with a diagram; nodes/edges defined as typed data in `site/src/diagrams/`; see [Diagrams](#diagrams) |
+| Diagrams | **React Flow** (`@xyflow/react`) + AWS Architecture Icons | Mounted by a plain module script (no Astro island), loaded only on pages with a diagram; nodes/edges defined as typed data in `site/src/diagrams/`; see [Diagrams](#diagrams) |
 | Images | Astro `<Image>` | AVIF/WebP, responsive sizes |
 | Social preview | Build-time OG images (`astro-og-canvas` / Satori) | One per page and language |
 | SEO | `@astrojs/sitemap`, JSON-LD `Person`, canonical + `hreflang` | |
@@ -46,13 +46,14 @@ Local Node is managed with fnm (`.nvmrc` is `22`; CI resolves the latest 22.x). 
 
 Decision: React Flow with the AWS Architecture Icons, chosen over build-time D2/Mermaid SVG for interactivity (pan, zoom, hover details) and a consistent look with the icon set recruiters recognise.
 
-- **Island, not site-wide JS:** `@astrojs/react` is used only for the diagram component, hydrated with `client:visible` (or `client:only="react"`) so pages without a diagram ship no React
+- **No Astro island:** `@astrojs/react` and `client:*` are not used, because Astro's island wrapper emits an inline script, an inline `<style>` and a `style` attribute that the CSP rejects. `ArchitectureDiagram.astro` renders the figure, and the module script `site/src/diagrams/mount.ts` loads React and React Flow when the diagram scrolls near the screen
 - **JS budget:** pages without a diagram ship at most 20 KB gzipped; pages with one at most 170 KB. Raised from 140 KB on 2026-12-04 (owner's decision) to take React Flow 13, whose core is about 25 KB larger (about 162 KB per diagram page). Enforced by `tests/e2e/budgets.spec.ts`
-- **CSP risk:** server-rendered React Flow output contains inline `style="…"` attributes, which `style-src 'self'` blocks. Prefer `client:only="react"` (styles are then set through the DOM, which the CSP allows) and verify under the report-only header before enforcing. Do not add `'unsafe-inline'`
-- **No-JS / loading fallback:** each diagram has a text alternative and a pre-rendered static image (exported from the same data) shown in `<noscript>` and before hydration
-- **Icons:** AWS Architecture Icons downloaded from AWS and kept as local SVGs in `site/src/diagrams/icons/` (self-hosted; check the AWS icon usage guidelines before launch). Cloudflare and other non-AWS nodes use simple custom icons
-- **Theming:** node and edge colours use the semantic tokens so diagrams follow light/dark mode
-- **Accessibility:** keyboard-focusable controls, a visible focus state, `aria-label` on the canvas, and the text alternative next to every diagram
+- **CSP:** `script-src 'self'` and `style-src 'self'` stay as they are, without `'unsafe-inline'`. React Flow sets its styles through the CSSOM, which the CSP allows; `tests/e2e/diagram.spec.ts` applies the production CSP and fails on a violation
+- **Without JavaScript:** a text description of the flow replaces the canvas, in EN and DE. There is no static image. With JavaScript, the space is reserved until the diagram mounts, and the same description sits in a collapsible block under it
+- **Icons:** official AWS Architecture Icons, the GitHub Invertocat and the Cloudflare logo, unmodified and self-hosted in `site/src/assets/` (`aws-icons/`, `github-logo/`, `cloudflare-logo/`, each with a README). Services without an official icon in the repo are text-only nodes
+- **Theming:** node colours use the semantic tokens and follow the header switch, not the device setting. Lines and dots are one grey in both themes (`flow.css`)
+- **Interaction:** path buttons trace one path and dim the rest. Dragging pans only after zooming in (mouse or trackpad), Ctrl/Cmd+wheel zooms, and a touch swipe scrolls the page
+- **Accessibility:** the canvas is a labelled, keyboard-focusable region that scrolls sideways on narrow screens, nodes and edges are not focusable, and every diagram has the text alternative
 
 ## Mobile
 
@@ -62,7 +63,7 @@ Recruiters often open the link on a phone, so the layout is designed for small s
 - **Fluid sizing:** `clamp()`-based type and spacing tokens in `@theme` instead of many breakpoints; body text ≥16px (also prevents iOS zoom on form inputs)
 - **Always-reachable CTAs:** compact sticky header (or bottom bar on mobile) with Contact, CV, GitHub, LinkedIn
 - **Touch targets** ≥44×44px; no hover-only interactions
-- **Diagrams:** React Flow canvas that fits the view on load; complex diagrams get a simplified mobile layout; pan/zoom must not trap page scroll on touch (see [Diagrams](#diagrams))
+- **Diagrams:** React Flow canvas that fits the view on load; on phones it keeps a readable width and scrolls sideways; pan/zoom must not trap page scroll on touch (see [Diagrams](#diagrams))
 - **Overflow:** tables and code blocks scroll inside their own container, never the page
 - **Images:** responsive `srcset`/`sizes` via Astro `<Image>`, lazy-loaded below the fold
 - **Details:** `viewport` meta tag, `env(safe-area-inset-*)` for notched phones, `prefers-reduced-motion` respected
