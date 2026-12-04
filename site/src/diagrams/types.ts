@@ -29,8 +29,9 @@ export interface DiagramDefinition {
   id: string;
   nodes: DiagramNode[];
   edges: Edge[];
-  /** fitView padding (share of the diagram). Default 0.02. */
-  padding?: number;
+  /** fitView padding on each side, as a share of the canvas. Default '0.98%'. A plain number
+   *  would mean pixels. */
+  padding?: `${number}%`;
   /** Zoom buttons in a row instead of a column: wide, flat diagrams have room below the nodes but
    * not beside them. */
   controlsHorizontal?: boolean;

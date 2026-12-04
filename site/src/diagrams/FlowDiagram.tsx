@@ -5,11 +5,13 @@ import {
   MarkerType,
   ReactFlow,
   ReactFlowProvider,
-  useStore,
+  useViewportStore,
   type Edge,
   type ReactFlowInstance,
 } from '@xyflow/react';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+// layers.css first: it fixes the order of the cascade layer that base.css declares.
+import './layers.css';
 import '@xyflow/react/dist/base.css';
 import './flow.css';
 import { GroupLabel, ServiceNode } from './ServiceNode';
@@ -83,11 +85,11 @@ function usePathButtons(
 function Diagram({ id, label }: { id: DiagramId; label: string }) {
   const diagram = diagrams[id];
   const fine = useFinePointer();
-  const padding = diagram.padding ?? 0.02;
+  const padding = diagram.padding ?? '0.98%';
   // Zoom of the initial fitted view = 100%. Dragging only makes sense once the visitor has zoomed in
   // past it, because until then the whole diagram is already visible.
   const [fitZoom, setFitZoom] = useState<number | null>(null);
-  const zoom = useStore((state) => state.transform[2]);
+  const zoom = useViewportStore((state) => state.transform[2]);
   const zoomedIn = fitZoom !== null && zoom > fitZoom * 1.02;
   const canPan = fine && zoomedIn;
   const wrapper = useRef<HTMLDivElement>(null);

@@ -143,7 +143,7 @@ Working log for picking up where the last session stopped. Task-level detail sta
 8. ~~Add the Lighthouse, Observatory, SSL Labs and securityheaders.com results to the `this-site` page~~ done 2026-11-09 (section "What the checks report", EN and DE; Lighthouse from the CI artifact of the run on `main`, the scanners dated 2026-11-08). The same change added a "CV built from data" decision, and corrected the page: the Worker key is rotated by a weekly workflow, there are four OIDC roles (`vdd-key-rotation` is the fourth), the alarms include invocations, and the uptime monitors cover `/` and `/de/`. Refresh the Lighthouse and scanner figures when they change.
 9. **When the AWS exam is passed:** download the badge from Credly, add it to `site/src/assets/credentials/`, set `badge`, `status: 'earned'`, `issued` and the Credly URL in `data/credentials.ts`.
 10. **Live check** of the geo redirect through a German VPN.
-11. ~~Cloudflare Web Analytics site~~ deleted by the owner 2026-11-09 (no beacon on the live page). Diagram pages are at 137 of the 140 KB JS budget (2026-11-08), and Sorted at 452 of 500 KB page weight: little room for growth.
+11. ~~Cloudflare Web Analytics site~~ deleted by the owner 2026-11-09 (no beacon on the live page). Diagram pages are at 137 of the 140 KB JS budget (2026-11-08), and Sorted at 452 of 500 KB page weight: little room for growth. (2026-12-04: React Flow 13 took diagram pages to about 162 KB; the owner raised the JS budget to 170 KB.)
 12. **Refresh the billed costs** when November is complete (same method; footnote dates change).
 
 ## Key rotation

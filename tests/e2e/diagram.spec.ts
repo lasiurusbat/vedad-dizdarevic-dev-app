@@ -67,6 +67,15 @@ test('the Sorted case study shows the release path under the production CSP', as
   expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
 });
 
+// React Flow sets `color-scheme: light dark` on its wrapper, which would follow the device.
+test('a light device still gets the dark diagram, matching the page', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const diagram = await openDiagram(page);
+  const scheme = (selector: string) =>
+    diagram.locator(selector).evaluate((el) => getComputedStyle(el).colorScheme);
+  expect(await scheme('.react-flow')).toBe('dark');
+});
+
 test('text alternative lists the flow', async ({ page }) => {
   await page.goto(PAGE);
   // The production diagram's alternative comes first; the release diagram has its own.

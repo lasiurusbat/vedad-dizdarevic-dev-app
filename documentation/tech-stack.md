@@ -47,7 +47,7 @@ Local Node is managed with fnm (`.nvmrc` is `22`; CI resolves the latest 22.x). 
 Decision: React Flow with the AWS Architecture Icons, chosen over build-time D2/Mermaid SVG for interactivity (pan, zoom, hover details) and a consistent look with the icon set recruiters recognise.
 
 - **Island, not site-wide JS:** `@astrojs/react` is used only for the diagram component, hydrated with `client:visible` (or `client:only="react"`) so pages without a diagram ship no React
-- **JS budget:** pages without a diagram keep the < 20 KB budget; case study and "How this site is built" pages get a separate, higher budget (starting point ≤ 150 KB gzipped, to be measured in a spike)
+- **JS budget:** pages without a diagram ship at most 20 KB gzipped; pages with one at most 170 KB. Raised from 140 KB on 2026-12-04 (owner's decision) to take React Flow 13, whose core is about 25 KB larger (about 162 KB per diagram page). Enforced by `tests/e2e/budgets.spec.ts`
 - **CSP risk:** server-rendered React Flow output contains inline `style="…"` attributes, which `style-src 'self'` blocks. Prefer `client:only="react"` (styles are then set through the DOM, which the CSP allows) and verify under the report-only header before enforcing. Do not add `'unsafe-inline'`
 - **No-JS / loading fallback:** each diagram has a text alternative and a pre-rendered static image (exported from the same data) shown in `<noscript>` and before hydration
 - **Icons:** AWS Architecture Icons downloaded from AWS and kept as local SVGs in `site/src/diagrams/icons/` (self-hosted; check the AWS icon usage guidelines before launch). Cloudflare and other non-AWS nodes use simple custom icons

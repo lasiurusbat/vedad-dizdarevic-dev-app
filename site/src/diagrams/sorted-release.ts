@@ -108,7 +108,7 @@ export const sortedRelease: DiagramDefinition = {
   id: 'sorted-release',
   nodes,
   edges,
-  padding: 0.04,
+  padding: '1.92%',
   controlsHorizontal: true,
   description: {
     en: [

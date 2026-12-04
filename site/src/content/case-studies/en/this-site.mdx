@@ -136,7 +136,7 @@ The CV is a YAML file plus a Typst template. The site build compiles an English 
 The build fails below these thresholds. The Lighthouse scores come from the latest run on `main` (November 9, 2026).
 
 - **Lighthouse, mobile profile, in CI.** Performance 97 to 99, and 100 for Accessibility, Best Practices and SEO, on the English home page, the German home page and the Sorted case study (three runs each). It runs against the built site, not the live domain. The build fails below 95 for Performance and below 100 for the others.
-- **Page-weight budgets, per page.** JavaScript up to 20 KB without a diagram and 140 KB with one, CSS up to 30 KB, 500 KB in total, text counted gzipped.
+- **Page-weight budgets, per page.** JavaScript up to 20 KB without a diagram and 170 KB with one, CSS up to 30 KB, 500 KB in total, text counted gzipped.
 - **External scanners.** On November 8, 2026 I checked the live domain by hand: securityheaders.com A+, Mozilla Observatory A+ (130 points, 12 of 12 tests) and SSL Labs A+ on all four endpoints. These are one-off checks, not part of the pipeline.
 
 ## Problems I hit

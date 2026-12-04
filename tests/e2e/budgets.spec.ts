@@ -8,7 +8,9 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const KB = 1024;
 const JS_WITHOUT_DIAGRAM = 20 * KB;
-const JS_WITH_DIAGRAM = 140 * KB;
+// Raised from 140 KB with React Flow 13 (the owner's decision, 2026-12-04): its core alone grew by
+// about 25 KB gzipped. Pages without a diagram are unaffected.
+const JS_WITH_DIAGRAM = 170 * KB;
 const CSS = 30 * KB;
 const PAGE_WEIGHT = 500 * KB;
 

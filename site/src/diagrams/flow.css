@@ -4,8 +4,15 @@
   height: 100%;
   background: var(--surface);
   --xy-background-color: var(--surface);
-  --xy-background-pattern-dots-color-default: var(--border);
-  --xy-edge-stroke-default: var(--border-strong);
+}
+/* React Flow sets its own `color-scheme: light dark`, which would follow the device. The tokens
+   use light-dark(), so the diagram has to take the page's scheme (the header switch). */
+.vdd-flow .react-flow {
+  color-scheme: inherit;
+  /* One grey for lines and dots in both themes; React Flow's dark defaults are too faint on our
+     canvas. Set here because React Flow declares these on this element. */
+  --xy-edge-stroke-default: #b1b1b7;
+  --xy-background-pattern-dots-color-default: #91919a;
 }
 .vdd-node {
   display: flex;
@@ -132,14 +139,6 @@
   height: 24px;
   width: auto;
 }
-/* Dragging is enabled only once the visitor has zoomed in past the fitted view. */
-.vdd-flow[data-pan='true'] .react-flow__pane {
-  cursor: grab;
-}
-.vdd-flow[data-pan='true'] .react-flow__pane.dragging {
-  cursor: grabbing;
-}
-
 /*
  * Path tracing (the buttons above the diagram): the chosen path's nodes and edges are lit in the
  * accent, everything else steps back. Classes only (vdd-on / vdd-dim on React Flow's node and
