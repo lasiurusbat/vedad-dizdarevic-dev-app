@@ -2,9 +2,17 @@
 
 Working log for picking up where the last session stopped. Task-level detail stays in [implementation-plan.md](implementation-plan.md), the schedule in [roadmap.md](roadmap.md). Overwrite this file at the end of each session.
 
+## 2026-12-04: GitHub issues cleared
+
+The five open issues in the app repo are closed; neither repo has an open issue.
+
+- **Broken external links (#93, #156, #160, #166):** one cause. The Udemy certificate URL answers 403 to GitHub's runners but 200 from a normal connection. #173 skips that one URL in `.lychee.toml`, so **open it by hand now and then**. The run on `main` after the merge: 67 successful, 0 errors.
+- **Duplicates:** `links.yml` now comments on the bot's open "Broken external links" issue instead of opening another (#173). The lookup was tried locally; the comment step has not run in Actions yet. `gh issue list --author 'app/github-actions'` matches nothing, so the workflow filters on the returned `author.login`.
+- **Worker key rotation failed (#96):** stale. The first attempt on 2026-11-09 stopped at the AWS login with no `role-to-assume` (most likely `AWS_ROTATION_ROLE_ARN` was not set yet), before any key was touched. The re-run and the scheduled runs of 11-16, 11-23 and 11-30 passed.
+
 ## Stopped at: 2026-12-03, evening (CV merged, LinkedIn half done)
 
-**State:** #167 (CV rework) and #168 (Ansible in the CV) are merged; #169 (Udemy certificate in the CV) is open. Ads-Platform #11 (OIDC) is open in that repository. The owner is updating LinkedIn step by step against the CV; done so far: headline, location, Open to work, Sorted as current position (text, skills, two media links), certifications reviewed.
+**State:** #167 (CV rework) and #168 (Ansible in the CV) are merged; #169 (Udemy certificate in the CV) was merged afterwards. Ads-Platform #11 (OIDC) is open in that repository. The owner is updating LinkedIn step by step against the CV; done so far: headline, location, Open to work, Sorted as current position (text, skills, two media links), certifications reviewed.
 
 ### Next session: to-do
 
@@ -24,7 +32,7 @@ Working log for picking up where the last session stopped. Task-level detail sta
 **Owner, outside LinkedIn:**
 
 - Send Steve the feedback reply that asks which requirements were missing.
-- Merge #169. Merge Ads-Platform #11, then delete its three repository secrets, deactivate the old key in account `135053047465`, and the Terraform-made `Grafana` user's key if that stack still runs.
+- Merge Ads-Platform #11, then delete its three repository secrets, deactivate the old key in account `135053047465`, and the Terraform-made `Grafana` user's key if that stack still runs.
 - Say whether there is any Azure or GCP experience (course, project, certificate); until then neither is claimed anywhere.
 - Paste the next job ads before applying; keep a log of applications (role, level, CV version, how far it got). The three rejections so far all went out with the old CV.
 - An AWS exam date when there is one.

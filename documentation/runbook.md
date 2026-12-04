@@ -151,5 +151,5 @@ Repeat for each alarm name in the table. CloudWatch puts it back to OK at the ne
 | Terraform state | S3 bucket `vdd-tfstate-769814228024` |
 | Worker secrets | Cloudflare (`wrangler secret put`), never in a repo |
 | Branch protection | GitHub settings, both repos (PR required, linear history, required checks) |
-| Weekly external link check | `.github/workflows/links.yml` (opens an issue when links break, or comments on the one already open) |
+| Weekly external link check | `.github/workflows/links.yml` (opens an issue when links break, or comments on the one already open; `.lychee.toml` lists the skipped URLs, among them the Udemy certificate, which answers 403 to GitHub and needs a look by hand now and then) |
 | Dependency updates | Dependabot, weekly, both repos |
