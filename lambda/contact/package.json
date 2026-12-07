@@ -8,7 +8,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@aws-sdk/client-sesv2": "^3.1178.0",
+    "@aws-sdk/client-sesv2": "^3.1184.0",
     "@types/node": "^26.6.11",
     "@vdd/contact-schema": "workspace:*",
     "esbuild": "^0.28.2",
