@@ -2,6 +2,11 @@
 
 Working log for picking up where the last session stopped. Task-level detail stays in [implementation-plan.md](implementation-plan.md), the schedule in [roadmap.md](roadmap.md). Overwrite this file at the end of each session.
 
+## 2026-12-08: infra Dependabot plan fixed
+
+- **Infra #23 (AWS provider 6.74, Cloudflare provider bump):** `plan` failed with Cloudflare 9109 "Invalid access token", as on #22. The Dependabot copy of `CLOUDFLARE_API_TOKEN` held an older value. The owner rolled the infra token and set both copies (Actions and Dependabot); the plan passed, #23 is merged and its apply on `main` passed (1 changed: the SES configuration set's `max_delivery_seconds` 0 to null, the new provider's reading of an unset value).
+- **Open:** the plan job warns `Unexpected input(s) 'terraform_version_file'` on `hashicorp/setup-terraform@v4`, so CI ignores the pinned Terraform version and installs the default. Small infra PR: read the version file in a step and pass `terraform_version`.
+
 ## 2026-12-04: GitHub issues cleared
 
 The five open issues in the app repo are closed; neither repo has an open issue.
@@ -156,7 +161,7 @@ The five open issues in the app repo are closed; neither repo has an open issue.
 
 ## Key rotation
 
-- The infra Cloudflare token `infra-terraform-vedad-dizdarevic-dev` expires **2027-11-02** (rolled 2026-11-09; copies: infra Actions secret and Dependabot secret).
+- The infra Cloudflare token `infra-terraform-vedad-dizdarevic-dev` expires **2027-11-02** (rolled 2026-11-09 and 2026-12-08; copies: infra Actions secret and Dependabot secret).
 - The `vdd-worker` access key (ends in `...Z7TB`) was created by the rotation workflow on **2026-11-09** and set as Worker secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The first key (2026-11-03) is deleted.
 - `.github/workflows/rotate-key.yml` rotates it every Monday once it is 80 days old (first automatic rotation about 2027-01-28; hard limit 90 days, 2027-02-07). The manual steps are in [runbook.md](runbook.md#rotate-the-workers-aws-key).
 
