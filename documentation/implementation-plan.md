@@ -359,7 +359,7 @@ A real submission from the live site arrives in your inbox, spam submissions wit
 - [x] MX records in Cloudflare DNS via Terraform
 - [x] SPF: one record covering the mailbox provider and SES (`include:amazonses.com` for the MAIL FROM domain) _(Audited 2026-11-09: the apex record covers Purelymail; SES sends from the custom MAIL FROM domain `mail.` with its own `include:amazonses.com` record)_
 - [x] DKIM for the mailbox provider and SES _(Audited 2026-11-09: three Purelymail CNAMEs and three SES CNAMEs in Terraform)_
-- [ ] DMARC: start at `p=none` with `rua` reports to an address you read; move to `p=quarantine`, then `p=reject` once reports show only aligned mail (typically 2–4 weeks) _(2026-11-10: `p=none` since 2026-11-02, `p=quarantine` since 2026-11-10 (infra #21; the owner chose to go ahead after 8 days, the plan said about 2 weeks). Reports so far show only aligned mail. Next: `p=reject` once reports stay clean, target D23. The policy is a Terraform variable (`dmarc_policy`))_
+- [x] DMARC: start at `p=none` with `rua` reports to an address you read; move to `p=quarantine`, then `p=reject` once reports show only aligned mail (typically 2–4 weeks) _(2026-11-10: `p=none` since 2026-11-02, `p=quarantine` since 2026-11-10 (infra #21; the owner chose to go ahead after 8 days, the plan said about 2 weeks). Reports so far show only aligned mail. `p=reject` since 2026-12-28 (infra #25). The policy is a Terraform variable (`dmarc_policy`))_
 - [x] Send test mail to Gmail and Outlook; check headers for SPF/DKIM/DMARC `pass` _(2026-11-10: Purelymail mail to Gmail and to Outlook: SPF, DKIM, DMARC pass (Outlook `compauth=pass`); the contact form through SES: DKIM aligned on `vedad-dizdarevic.dev`, SPF aligned on `mail.vedad-dizdarevic.dev`, DMARC pass, also under `p=quarantine`. **Deliverability to Outlook is not clean:** Outlook rates mail from `hello@` at SCL 5 and a fresh Hotmail account filed a realistic first message in Junk, although everything authenticates; the Inbox result on another account came only from its trusted-sender list. A new domain on a shared IP; time and replies fix it, DNS does not. See next-steps.md)_
 - [ ] Optional: MTA-STS and TLS-RPT records _(Audited 2026-11-09, still open: optional; no `_mta-sts` or `_smtp._tls` record exists)_
 
@@ -471,7 +471,7 @@ Each alert has fired once in a test, and the runbook procedures have each been t
 - [ ] Every CTA works: Contact, CV (both languages), GitHub, LinkedIn, booking link if used _(Audited 2026-11-09, still open: owner; e2e checks the links exist)_
 - [ ] OG preview checked on LinkedIn _(Audited 2026-11-09, still open: verified on 2026-11-08; re-check after the card changes)_
 - [ ] CV PDFs match the LinkedIn profile _(Audited 2026-11-09, still open: owner)_
-- [ ] DMARC at `p=reject`; test email delivered _(Audited 2026-11-09, still open: waiting on the report check and the ramp)_
+- [x] DMARC at `p=reject`; test email delivered _(2026-12-28: infra #25 applied, the live record checked, a contact-form message delivered)_
 - [x] Remove any placeholder or test content _(2026-11-10: source and all 10 live pages searched, nothing found; the unused `comingSoon` fallback in `Home.astro` stays on purpose)_
 
 ### After launch
