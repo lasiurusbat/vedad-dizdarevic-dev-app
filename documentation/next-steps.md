@@ -7,7 +7,7 @@ Working log for picking up where the last session stopped. Task-level detail sta
 - **Infra #25:** `dmarc_policy` moved from `quarantine` to `reject`, merged and applied; the live record says `p=reject`. Evidence: six aggregate reports from Google and Microsoft (2026-11-10 to 2026-12-22, 8 messages), all sent through Purelymail, all passing DKIM and SPF with both aligned, no unknown senders. The owner then sent a message through the contact form and it arrived.
 - **Still to see:** SES is in none of those reports; its evidence is the header check of 2026-11-10. If a later report shows legitimate mail failing both checks, set `dmarc_policy` back to `quarantine`.
 - **Infra #26 (merged):** CI uses the latest Terraform on every run (the owner's preference; the ignored `.terraform-version` pin is gone), and `ignore_changes` on the SES configuration set's `delivery_options` stops the `max_delivery_seconds` 0 to null change that every plan repeated. That is a provider bug (hashicorp/terraform-provider-aws#51115); remove the workaround when it is fixed.
-- **Launch:** the site launched on 2026-11-13. The browser test and the proofreading are done. Not confirmed: the real-phone test ([launch-test-script.md](launch-test-script.md), section 2).
+- **Launch:** the site launched on 2026-11-13. The browser test, the proofreading and the Android phone test are done, with no problems found on the phone. Untested: iPhone Safari, because the owner has no iPhone ([launch-test-script.md](launch-test-script.md), section 2).
 - **Next:** the LinkedIn to-do list (2026-12-03, below), Search Console, and the SRE-Project case study, which waits on the owner's build notes and screenshots.
 
 ## 2026-12-08: infra Dependabot plan fixed

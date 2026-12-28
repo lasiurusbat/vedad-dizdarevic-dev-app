@@ -467,7 +467,7 @@ The site launched on 2026-11-13. Items still open below did not hold it up.
 ### Checklist
 
 - [ ] All phase "done when" criteria met _(Audited 2026-11-09, still open: this audit is the input; see the list of open items in the PR)_
-- [ ] Manual test on a real iPhone (Safari) and Android phone (Chrome): both languages, both themes, contact form, CV download _(Audited 2026-11-09, still open: owner)_
+- [ ] Manual test on a real iPhone (Safari) and Android phone (Chrome): both languages, both themes, contact form, CV download _(Android done, all good, confirmed by the owner on 2026-12-28; iPhone still open: the owner has none)_
 - [x] Desktop test in Chrome, Firefox, Safari _(browser test done, confirmed by the owner on 2026-12-28; Playwright covers Chromium)_
 - [x] Proofread all text, EN and German (ideally a native German speaker reviews the DE text) _(done, confirmed by the owner on 2026-12-28)_
 - [ ] Every CTA works: Contact, CV (both languages), GitHub, LinkedIn, booking link if used _(Audited 2026-11-09, still open: owner; e2e checks the links exist)_
