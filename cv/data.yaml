@@ -16,10 +16,7 @@ contact:
   - { text: hello@vedad-dizdarevic.dev, url: 'mailto:hello@vedad-dizdarevic.dev' }
   - { text: vedad-dizdarevic.dev, url: 'https://vedad-dizdarevic.dev' }
   - { text: github.com/lasiurusbat, url: 'https://github.com/lasiurusbat' }
-  - {
-      text: linkedin.com/in/vedad-dizdarevic-b154305,
-      url: 'https://www.linkedin.com/in/vedad-dizdarevic-b154305/',
-    }
+  - { text: linkedin.com/in/vedad-dizdarevic, url: 'https://www.linkedin.com/in/vedad-dizdarevic/' }
 
 availability:
   en: 'Available now. Full-time preferred, freelance also possible. Hybrid in the Frankfurt area (up to 3 days on site) or remote across the EU. EU work permit.'

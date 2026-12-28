@@ -109,10 +109,7 @@ for (const [path, role] of [
       name: 'Vedad Dizdarevic',
       jobTitle: role,
       url: `${SITE}${path}`,
-      sameAs: [
-        'https://github.com/lasiurusbat',
-        'https://www.linkedin.com/in/vedad-dizdarevic-b154305/',
-      ],
+      sameAs: ['https://github.com/lasiurusbat', 'https://www.linkedin.com/in/vedad-dizdarevic/'],
     });
   });
 }
