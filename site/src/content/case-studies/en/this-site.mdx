@@ -1,6 +1,10 @@
 ---
 title: 'This site: a private S3 bucket behind a Cloudflare Worker, with no stored keys in CI'
 summary: 'The portfolio you are reading, run as a small production platform: Terraform for AWS and Cloudflare, a Worker in front of a private bucket, OIDC instead of stored keys in CI, and every deploy checked on the live domain.'
+seo:
+  title: 'Private S3 behind a Cloudflare Worker, with Terraform'
+  description: 'How this portfolio runs: a private S3 bucket behind a Cloudflare Worker, AWS and Cloudflare in Terraform, and GitHub Actions with OIDC, not stored keys.'
+published: 2026-11-07
 problem: 'I built this portfolio with the practices I would use on a client platform, at portfolio scale and close to zero cost. It had to be private by default, rebuildable from code, deployable without stored keys, and open about what is not done yet.'
 stack: ['Cloudflare Workers', 'AWS S3', 'Terraform', 'GitHub Actions', 'Astro']
 facts:

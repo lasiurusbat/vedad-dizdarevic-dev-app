@@ -16,8 +16,15 @@ const caseStudies = defineCollection({
   loader: glob({ pattern: '*/[^_]*.mdx', base: './src/content/case-studies' }),
   schema: z.object({
     title: z.string(),
-    /** One or two sentences, shown on the card and used as the meta description. */
+    /** One or two sentences, shown on the card and under the page's heading. */
     summary: z.string().max(240),
+    /**
+     * What search results and link previews show. Longer text is cut off there, hence the limits.
+     * Lead with what people search for (the technologies), then the project's name.
+     */
+    seo: z.object({ title: z.string().max(60), description: z.string().min(70).max(160) }),
+    /** The day this page first went live, for the structured data. */
+    published: z.coerce.date(),
     /** The problem or goal in a sentence or two. */
     problem: z.string(),
     stack: z.array(z.string()).min(1),

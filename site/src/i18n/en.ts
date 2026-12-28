@@ -24,8 +24,10 @@ export const en = {
   siteTitle: 'Vedad Dizdarevic',
   role: 'Cloud & DevOps Engineer',
   availability: 'Open to full-time roles and freelance work.',
+  /** Home page title in search results; at most 60 characters, or it is cut off. */
+  metaTitle: 'Vedad Dizdarevic | Cloud & DevOps Engineer in Frankfurt',
   metaDescription:
-    'Cloud and DevOps engineer in the Frankfurt area, open to full-time roles and freelance work. Case studies on AWS, Terraform and CI/CD, including a live SaaS platform I built and run alone.',
+    'Cloud and DevOps engineer in the Frankfurt area: AWS, Terraform, Kubernetes and CI/CD. Open to full-time roles and freelance work. With case studies.',
   heroPositioning:
     'Building scalable, production-ready cloud platforms through Infrastructure as Code, platform architecture, containerization, and Kubernetes orchestration.',
   ctaCv: 'Download CV',

@@ -19,9 +19,18 @@ async function sitemapPaths(): Promise<string[]> {
 
 const jsonLd = async (page: Page) =>
   JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '') as {
-    '@type': string;
-    [key: string]: unknown;
+    '@context': string;
+    '@graph': { '@type': string; [key: string]: unknown }[];
   };
+
+/** The one node of a type in the page's JSON-LD graph. */
+async function ldNode(page: Page, type: string) {
+  const data = await jsonLd(page);
+  expect(data['@context']).toBe('https://schema.org');
+  const nodes = data['@graph'].filter((n) => n['@type'] === type);
+  expect(nodes, type).toHaveLength(1);
+  return nodes[0]!;
+}
 
 test('every page has its own title and description, and a canonical URL to itself', async ({
   page,
@@ -32,9 +41,13 @@ test('every page has its own title and description, and a canonical URL to itsel
   const descriptions = new Set<string>();
   for (const path of paths) {
     await page.goto(path);
-    titles.add(await page.title());
+    const title = await page.title();
+    // Search results cut longer titles and descriptions off.
+    expect(title.length, path).toBeLessThanOrEqual(60);
+    titles.add(title);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
     expect(description?.length, path).toBeGreaterThanOrEqual(70);
+    expect(description?.length, path).toBeLessThanOrEqual(160);
     descriptions.add(description!);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}${path}`);
     await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
@@ -103,13 +116,25 @@ for (const [path, role] of [
 ] as const) {
   test(`${path}: JSON-LD names the person, with GitHub and LinkedIn`, async ({ page }) => {
     await page.goto(path);
-    expect(await jsonLd(page)).toMatchObject({
-      '@context': 'https://schema.org',
-      '@type': 'Person',
-      name: 'Vedad Dizdarevic',
-      jobTitle: role,
+    expect(await ldNode(page, 'WebSite')).toMatchObject({ url: `${SITE}/` });
+    expect(await ldNode(page, 'ProfilePage')).toMatchObject({
       url: `${SITE}${path}`,
-      sameAs: ['https://github.com/lasiurusbat', 'https://www.linkedin.com/in/vedad-dizdarevic/'],
+      mainEntity: {
+        '@type': 'Person',
+        '@id': `${SITE}/#person`,
+        name: 'Vedad Dizdarevic',
+        alternateName: 'Vedad Dizdarević',
+        jobTitle: role,
+        url: `${SITE}${path}`,
+        sameAs: ['https://github.com/lasiurusbat', 'https://www.linkedin.com/in/vedad-dizdarevic/'],
+      },
+    });
+    // The city only: never a street address (the owner's home address stays private).
+    const person = (await ldNode(page, 'ProfilePage')).mainEntity as { address: object };
+    expect(person.address).toEqual({
+      '@type': 'PostalAddress',
+      addressLocality: 'Frankfurt am Main',
+      addressCountry: 'DE',
     });
   });
 }
@@ -118,14 +143,21 @@ test('a case study has JSON-LD for an article by that person, in its language', 
   page,
 }) => {
   await page.goto('/de/projects/sorted/');
-  const data = await jsonLd(page);
-  expect(data).toMatchObject({
-    '@type': 'Article',
+  const url = `${SITE}/de/projects/sorted/`;
+  const article = await ldNode(page, 'Article');
+  expect(article).toMatchObject({
     inLanguage: 'de',
-    url: `${SITE}/de/projects/sorted/`,
-    author: { '@type': 'Person', name: 'Vedad Dizdarevic' },
+    url,
+    datePublished: '2026-11-06',
+    author: { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Vedad Dizdarevic' },
   });
-  expect(data.headline).toBe(await page.locator('h1').textContent());
+  expect(article.headline).toBe(await page.locator('h1').textContent());
+  expect(await ldNode(page, 'BreadcrumbList')).toMatchObject({
+    itemListElement: [
+      { position: 1, item: `${SITE}/de/` },
+      { position: 2, item: url },
+    ],
+  });
 });
 
 test('the JSON-LD block breaks nothing under the production CSP', async ({ page }) => {

@@ -23,6 +23,9 @@ interface Props {
   locale: Locale;
   title: string;
   summary: string;
+  /** Title and description for search results and link previews. */
+  seo: CaseStudy['data']['seo'];
+  published: Date;
   /** Picks the page's share image. */
   slug: string;
   /** Where translations of this case study live; see Base. */
@@ -33,18 +36,26 @@ interface Props {
   next?: { title: string; href: string };
 }
 
-const { locale, title, summary, slug, alternates, illustration, next } = Astro.props;
+const { locale, title, summary, seo, published, slug, alternates, illustration, next } =
+  Astro.props;
 const t = useTranslations(locale);
 const Illustration = illustration && illustrations[illustration];
 ---
 
 <Base
-  title={`${title} | ${t.siteTitle}`}
-  description={summary}
+  title={seo.title}
+  description={seo.description}
   locale={locale}
   alternates={alternates}
   caseStudy={slug}
-  jsonLd={articleLd(locale, title, summary, Astro.url.pathname, slug)}
+  jsonLd={articleLd({
+    locale,
+    headline: title,
+    description: seo.description,
+    path: Astro.url.pathname,
+    slug,
+    published,
+  })}
 >
   {/*
     The one sideways clip of the page sits here, at the viewport edges, not on the article: the
