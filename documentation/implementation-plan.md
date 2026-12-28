@@ -395,7 +395,8 @@ Mail to and from the domain works, all three checks pass, and DMARC is at `p=rej
 - [x] Per-page `<title>` and meta description in both languages
 - [x] Canonical URLs; `hreflang` for `en`, `de` and `x-default`
 - [x] `@astrojs/sitemap` with i18n config; `robots.txt` pointing to the sitemap
-- [x] JSON-LD `Person` on the home page (name, job title, sameAs: GitHub, LinkedIn); `Article` on case study pages (no dates: the frontmatter has none, and they are not required)
+- [x] JSON-LD: `WebSite` and `ProfilePage` with the `Person` on the home page (both spellings of the name, job title, city, skills, languages, Sorted, GitHub, LinkedIn); `Article` with its publication date and a `BreadcrumbList` on case study pages (extended 2026-12-28)
+- [x] Titles of at most 60 and descriptions of at most 160 characters, so search results do not cut them off (2026-12-28)
 - [x] Build-time OG images (1200×630) per page and language, rendered with Typst (`site/src/og/card.typ`, `pages/og/[name].png.ts`); `og:*` and `twitter:*` tags
 - [x] Test the preview with the LinkedIn Post Inspector
 - [x] Verify the domain in Google Search Console and submit the sitemap (also Bing Webmaster Tools)

@@ -5,8 +5,10 @@ export const de: Messages = {
   siteTitle: 'Vedad Dizdarevic',
   role: 'Cloud- & DevOps-Engineer',
   availability: 'Offen für Festanstellung und freiberufliche Projekte.',
+  /** Home page title in search results; at most 60 characters, or it is cut off. */
+  metaTitle: 'Vedad Dizdarevic | Cloud- & DevOps-Engineer in Frankfurt',
   metaDescription:
-    'Cloud- und DevOps-Engineer im Raum Frankfurt, offen für Festanstellung und freiberufliche Projekte. Fallstudien zu AWS, Terraform und CI/CD, darunter eine live betriebene SaaS-Plattform, die ich allein aufgebaut habe und betreibe.',
+    'Cloud- und DevOps-Engineer im Raum Frankfurt: AWS, Terraform, Kubernetes, CI/CD. Offen für Festanstellung und freiberufliche Projekte. Mit Fallstudien.',
   heroPositioning:
     'Skalierbare, produktionsreife Cloud-Plattformen mit Infrastructure as Code, Plattformarchitektur, Containerisierung und Kubernetes-Orchestrierung.',
   ctaCv: 'Lebenslauf herunterladen',
