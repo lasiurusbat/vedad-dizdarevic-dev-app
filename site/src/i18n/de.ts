@@ -38,7 +38,7 @@ export const de: Messages = {
   aboutFactsTitle: 'Auf einen Blick',
   aboutFacts: [
     { label: 'Hintergrund', value: '3D/CGI, über zehn Jahre' },
-    { label: 'Weiterbildung', value: 'DevOps Engineer, DataScientest, Juli 2024' },
+    { label: 'Weiterbildung', value: 'DevOps Engineer, DataScientest (heute Liora), Juli 2024' },
     { label: 'In Vorbereitung', value: 'AWS Certified Solutions Architect – Associate' },
     { label: 'Offen für', value: 'Festanstellungen und freiberufliche Projekte' },
     {
@@ -167,6 +167,7 @@ export const de: Messages = {
 
   certsTitle: 'Zertifizierungen',
   certInProgress: 'In Vorbereitung',
+  certIssuerNow: 'heute',
   certVerify: 'Prüfen',
 
   readCaseStudy: 'Fallstudie lesen',

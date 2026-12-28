@@ -14,6 +14,8 @@ export interface Credential {
   id: string;
   title: string;
   issuer: string;
+  /** The issuer's current name, if it was renamed since; shown as "(now …)" after `issuer`. */
+  issuerNow?: string;
   status: 'earned' | 'in-progress';
   /** ISO date (YYYY-MM-DD); only for earned credentials. */
   issued?: string;
@@ -34,6 +36,7 @@ export const credentials: Credential[] = [
     id: 'datascientest-devops',
     title: 'DevOps Engineer (diploma)',
     issuer: 'DataScientest',
+    issuerNow: 'Liora',
     status: 'earned',
     issued: '2024-07-23',
     verifyUrl:
