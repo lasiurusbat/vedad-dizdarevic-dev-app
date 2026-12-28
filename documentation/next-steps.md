@@ -31,9 +31,9 @@ The five open issues in the app repo are closed; neither repo has an open issue.
 
 **LinkedIn (owner, Claude checks screenshots against the CV):**
 
-1. **Experience, duplicates.** showroom+ appears twice: "Senior 3D Artist, reINVENT" (s+ logo, Jul 2024 – Oct 2026, Munich, remote) and "Senior 3D Artist, SHOWROOM" (Jul 2024 – 2026). Owner to say whether reINVENT is the employer behind showroom+ and whether the end is August or October 2026; keep one entry. Journee appears twice: delete "Senior Artist, Journee" (Jul 2023 – 2023, −5 mos), keep "Senior Unreal Artist".
+1. **Experience, duplicates.** showroom+ appears twice: "Senior 3D Artist, reINVENT" (s+ logo, Jul 2024 – Oct 2026, Munich, remote) and "Senior 3D Artist, SHOWROOM" (Jul 2024 – 2026). Answered on 2026-12-28: reINVENT was renamed to showroom+ and the job ended in October 2026 (the CV now says so); keep one entry, showroom+, Jul 2024 – Oct 2026. Journee appears twice: delete "Senior Artist, Journee" (Jul 2023 – 2023, −5 mos), keep "Senior Unreal Artist".
 2. **Experience, texts.** Replace the showroom+, Journee and GritWorld descriptions with the CV's one-liners (no "transferable" clauses).
-3. **Certifications.** The diploma's issuer is "DevUniversity France" on LinkedIn but DataScientest on the CV and site (verification link on `document-factory.datascientest.com`): owner to check the diploma. Add skills to each certificate (diploma: DevOps, Terraform, AWS, Kubernetes, CI/CD).
+3. **Certifications.** The diploma's issuer is "DevUniversity France" on LinkedIn but DataScientest on the CV and site (verification link on `document-factory.datascientest.com`): answered on 2026-12-28: the diploma says DataScientest, so change LinkedIn; the CV and site are right. Add skills to each certificate (diploma: DevOps, Terraform, AWS, Kubernetes, CI/CD).
 4. **Skills clean-up.** Delete the mismatches (Engineering change request (ECR), Social Networking, Private Clouds, Max, SQLAlchemy); replace SES, KMS and Gitlab with LinkedIn's list entries and add Amazon ECR; add Ansible, CI/CD, GitHub Actions, IaC, DevOps, Linux, Prometheus, Argo CD, Helm, Cloudflare, PostgreSQL, AWS Lambda, Amazon VPC, Splunk, each linked to Sorted or the diploma; link the unlinked AWS skills to Sorted; keep three 3D skills (Unreal Engine, 3D, Autodesk 3ds Max) and delete the rest.
 5. **About.** Paste the short version (first line "I build and run cloud platforms as code.", Ansible in the tools line, no six weeks, no Azure/GCP claim); set Top skills: AWS, Terraform, Kubernetes, CI/CD, DevOps.
 6. **Projects.** WhoCalledBack (in progress), Rain Alert, the portfolio, SRE-Project; not Sorted (it is Experience).
@@ -52,8 +52,6 @@ The five open issues in the app repo are closed; neither repo has an open issue.
 
 **Claude, once the owner answers:**
 
-- If showroom+ ended in October 2026 or the employer is named differently: change the CV (EN, DE) to match LinkedIn.
-- If the diploma is issued by DevUniversity: change the CV and `site/src/data/credentials.ts` (EN, DE) to "DataScientest / DevUniversity" or what the diploma says.
 - Optional: Ansible in the site's Skills (`site/src/data/skills.ts`), to match the CV.
 
 ### Earlier today
