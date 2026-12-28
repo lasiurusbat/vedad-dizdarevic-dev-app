@@ -110,7 +110,7 @@ vedad-dizdarevic.dev/
 
 - [x] Both repos are initialised locally (`app/` on `main`, `infra/` on `main`); create the two remote repos (both public, as of 2026-11-02: branch protection is unavailable on private repos on the free plan) and protect `main` in each (PR required, 0 approvals since this is a solo repo, required status checks, admins included, linear history)
 - [x] Move existing CV PDFs to `cv/reference/`
-- [x] Tooling: Node.js LTS pinned via `.nvmrc`, pnpm workspaces for `site`, `worker`, `lambda/contact`; Typst version pinned in CI. In the infra repo: Terraform version pinned via `.terraform-version`
+- [x] Tooling: Node.js LTS pinned via `.nvmrc`, pnpm workspaces for `site`, `worker`, `lambda/contact`; Typst version pinned in CI. In the infra repo: Terraform at the latest release (the `.terraform-version` pin was removed in infra #26, 2026-12-28)
 - [x] Editor and lint config: Prettier (with `prettier-plugin-tailwindcss`), ESLint, `.editorconfig` and `pre-commit` hooks (formatting, trailing whitespace, secret scanning with gitleaks) in the app repo; `terraform fmt`, `.editorconfig` and the same `pre-commit` hooks in the infra repo
 - [x] `README.md` in each repo: what the repo is, how to run locally, how deploys work (the app README links to the infra repo and back)
 - [x] **`infra/bootstrap`** in the infra repo (applied locally, once):
@@ -462,12 +462,14 @@ Each alert has fired once in a test, and the runbook procedures have each been t
 
 ## Phase 11: Launch
 
+The site launched on 2026-11-13. Items still open below did not hold it up.
+
 ### Checklist
 
 - [ ] All phase "done when" criteria met _(Audited 2026-11-09, still open: this audit is the input; see the list of open items in the PR)_
 - [ ] Manual test on a real iPhone (Safari) and Android phone (Chrome): both languages, both themes, contact form, CV download _(Audited 2026-11-09, still open: owner)_
-- [ ] Desktop test in Chrome, Firefox, Safari _(Audited 2026-11-09, still open: owner (Playwright covers Chromium))_
-- [ ] Proofread all text, EN and German (ideally a native German speaker reviews the DE text) _(Audited 2026-11-09, still open: owner)_
+- [x] Desktop test in Chrome, Firefox, Safari _(browser test done, confirmed by the owner on 2026-12-28; Playwright covers Chromium)_
+- [x] Proofread all text, EN and German (ideally a native German speaker reviews the DE text) _(done, confirmed by the owner on 2026-12-28)_
 - [ ] Every CTA works: Contact, CV (both languages), GitHub, LinkedIn, booking link if used _(Audited 2026-11-09, still open: owner; e2e checks the links exist)_
 - [ ] OG preview checked on LinkedIn _(Audited 2026-11-09, still open: verified on 2026-11-08; re-check after the card changes)_
 - [ ] CV PDFs match the LinkedIn profile _(Audited 2026-11-09, still open: owner)_
