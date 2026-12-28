@@ -2,17 +2,18 @@
 
 Working log for picking up where the last session stopped. Task-level detail stays in [implementation-plan.md](implementation-plan.md), the schedule in [roadmap.md](roadmap.md). Overwrite this file at the end of each session.
 
-## 2026-12-28: DMARC at `p=reject`
+## 2026-12-28: launch recorded, DMARC at `p=reject`
 
 - **Infra #25:** `dmarc_policy` moved from `quarantine` to `reject`, merged and applied; the live record says `p=reject`. Evidence: six aggregate reports from Google and Microsoft (2026-11-10 to 2026-12-22, 8 messages), all sent through Purelymail, all passing DKIM and SPF with both aligned, no unknown senders. The owner then sent a message through the contact form and it arrived.
 - **Still to see:** SES is in none of those reports; its evidence is the header check of 2026-11-10. If a later report shows legitimate mail failing both checks, set `dmarc_policy` back to `quarantine`.
-- **Open, small infra PR:** the pinned Terraform version (see 2026-12-08), and the SES configuration set's `max_delivery_seconds` 0 to null, which every plan and apply repeats without it sticking.
-- **Launch:** what is left is the owner's device and proofreading pass ([launch-test-script.md](launch-test-script.md)).
+- **Infra #26 (merged):** CI uses the latest Terraform on every run (the owner's preference; the ignored `.terraform-version` pin is gone), and `ignore_changes` on the SES configuration set's `delivery_options` stops the `max_delivery_seconds` 0 to null change that every plan repeated. That is a provider bug (hashicorp/terraform-provider-aws#51115); remove the workaround when it is fixed.
+- **Launch:** the site launched on 2026-11-13. The browser test, the proofreading and the Android phone test are done, with no problems found on the phone. Untested: iPhone Safari, because the owner has no iPhone ([launch-test-script.md](launch-test-script.md), section 2).
+- **Next:** the LinkedIn to-do list (2026-12-03, below), Search Console, and the SRE-Project case study, which waits on the owner's build notes and screenshots.
 
 ## 2026-12-08: infra Dependabot plan fixed
 
 - **Infra #23 (AWS provider 6.74, Cloudflare provider bump):** `plan` failed with Cloudflare 9109 "Invalid access token", as on #22. The Dependabot copy of `CLOUDFLARE_API_TOKEN` held an older value. The owner rolled the infra token and set both copies (Actions and Dependabot); the plan passed, #23 is merged and its apply on `main` passed (1 changed: the SES configuration set's `max_delivery_seconds` 0 to null, the new provider's reading of an unset value).
-- **Open:** the plan job warns `Unexpected input(s) 'terraform_version_file'` on `hashicorp/setup-terraform@v4`, so CI ignores the pinned Terraform version and installs the default. Small infra PR: read the version file in a step and pass `terraform_version`.
+- **Fixed on 2026-12-28 (infra #26):** the plan job warned `Unexpected input(s) 'terraform_version_file'` on `hashicorp/setup-terraform@v4`, so CI ignored the pinned Terraform version and installed the latest.
 
 ## 2026-12-04: GitHub issues cleared
 

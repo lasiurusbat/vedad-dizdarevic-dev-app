@@ -19,7 +19,7 @@ The timeline view of [implementation-plan.md](implementation-plan.md): milestone
 | M3 | **Content complete** | 3, 4, 5 | End of D16 (W4) | All sections live in EN; hero / work with me / contact in DE; two case studies with diagrams; EN + DE CV PDFs built from Typst | Done 2026-11-08 |
 | M4 | **Feature complete** | 6, 7, 8 | End of D19 (W4) | Contact form delivers real mail; SPF/DKIM/DMARC passing; sitemap, `hreflang`, JSON-LD, OG images | In progress (contact form live 2026-11-08, Phase 8 built; SPF/DKIM/DMARC header checks passed 2026-11-10, DMARC at `p=quarantine` since 2026-11-10; open: Search Console reporting no errors) |
 | M5 | **Launch-ready** | 9, 10 | End of D22 (W5) | CSP enforced; Lighthouse / axe / Playwright gates required on `main`; legal pages live; alerts tested; runbook written | Done 2026-11-10 (CSP enforced, `e2e` and `lighthouse` required, privacy policy live, all five alarms tested, runbook written and every rollback case tried; no Impressum, owner's decision 2026-11-09). Left: by-hand key-rotation fallback, optional `/api/contact` synthetic check, first `_astro/` pruning run about 2026-12-03 |
-| M6 | **Launch** | 11 | D23 (W5) | Launch checklist complete, DMARC at `p=reject`, link on LinkedIn / GitHub / CV | In progress (started 2026-11-10: placeholder search clean; DMARC at `p=reject` since 2026-12-28; left: the owner's device and proofreading pass in [launch-test-script.md](launch-test-script.md)) |
+| M6 | **Launch** | 11 | D23 (W5) | Launch checklist complete, DMARC at `p=reject`, link on LinkedIn / GitHub / CV | Done 2026-11-13 (DMARC at `p=reject` followed on 2026-12-28; the owner's browser test, proofreading and Android phone test are done; iPhone Safari is untested, because the owner has no iPhone) |
 
 ## Schedule
 
