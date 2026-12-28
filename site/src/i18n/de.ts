@@ -153,7 +153,7 @@ export const de: Messages = {
   contactMessage: 'Nachricht',
   contactSend: 'Nachricht senden',
   contactSending: 'Wird gesendet...',
-  contactSuccess: 'Danke, Ihre Nachricht ist unterwegs. Ich antworte per E-Mail.',
+  contactSuccess: 'Danke, Ihre Nachricht ist unterwegs.',
   contactErrorName: 'Bitte geben Sie Ihren Namen ein.',
   contactErrorEmail: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
   contactErrorMessage: 'Bitte schreiben Sie mindestens 10 Zeichen.',

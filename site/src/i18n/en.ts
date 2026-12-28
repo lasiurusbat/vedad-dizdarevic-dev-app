@@ -168,7 +168,7 @@ export const en = {
   contactMessage: 'Message',
   contactSend: 'Send message',
   contactSending: 'Sending...',
-  contactSuccess: 'Thanks, your message is on its way. I will reply by email.',
+  contactSuccess: 'Thanks, your message is on its way.',
   contactErrorName: 'Please enter your name.',
   contactErrorEmail: 'Please enter a valid email address.',
   contactErrorMessage: 'Please write at least 10 characters.',
