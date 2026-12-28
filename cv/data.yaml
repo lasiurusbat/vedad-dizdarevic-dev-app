@@ -1,8 +1,8 @@
 # The CV's content, in both languages. Built by cv/template.typ into site/public/cv/.
 #
 # PUBLIC: this file and the PDFs are published. No phone number, street address, date of birth or
-# private email address here (cv/check.sh fails the build if it finds one in a PDF). Copies sent
-# directly to one recipient can add them by hand.
+# private email address here (cv/check.sh fails the build if it finds one in a PDF). cv/build-private.sh
+# makes copies with the phone number, to send directly to one recipient.
 #
 # Facts come from the owner's CV (October 2026) and the case studies on the site. Keep the Sorted
 # availability wording in line with its case study: Multi-AZ is designed, not running.

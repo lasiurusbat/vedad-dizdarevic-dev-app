@@ -5,6 +5,8 @@
 
 #let lang = sys.inputs.at("lang", default: "en")
 #let data = yaml("data.yaml")
+// Only in the private copies (build-private.sh); the published PDFs never have it.
+#let phone = sys.inputs.at("phone", default: none)
 #let t(value) = if type(value) == dictionary { value.at(lang) } else { value }
 
 // The site's light-theme accent and text tokens (site/src/styles/global.css).
@@ -59,7 +61,9 @@
 
 #v(0.1em)
 #text(size: 8.5pt, fill: muted)[
-  #data.contact.map(c => box(if "url" in c { link(c.url, t(c.text)) } else { t(c.text) })).join([ | ])
+  #let contact = data.contact.map(c => box(if "url" in c { link(c.url, t(c.text)) } else { t(c.text) }))
+  #if phone != none { contact.insert(1, box(link("tel:" + phone.replace(" ", ""), phone))) }
+  #contact.join([ | ])
 ]
 
 #text(weight: 600, t(data.availability))
