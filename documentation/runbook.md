@@ -25,7 +25,7 @@ Redeploy without a code change: Actions → Deploy → Run workflow.
 
 Infrastructure is separate: the infra repo's `Apply` workflow runs on pushes to `main` that touch `main/**`, behind the `production` environment (a person approves). It refuses a plan that deletes or replaces anything unless re-run with `allow_destroy`.
 
-**Tried:** deploys run on every merge (many times). Redeploy by hand: run on 2026-11-09 (Actions → Run workflow on `main`): green in 56 seconds, smoke test passed, and it put the Worker on a new version after the rollback test. Pruning: the script is tested against a stubbed `aws`; nothing is old enough to delete before 2026-12-03 (the oldest asset is from 2026-11-04).
+**Tried:** deploys run on every merge (many times). Redeploy by hand: run on 2026-11-09 (Actions → Run workflow on `main`): green in 56 seconds, smoke test passed, and it put the Worker on a new version after the rollback test. Pruning: seen working in the deploy logs since 2026-12-04 (120 files on 2026-12-08, 41 on 2026-12-16, 6 on 2026-12-28); its line starts with `in bucket:`.
 
 ## Roll back
 

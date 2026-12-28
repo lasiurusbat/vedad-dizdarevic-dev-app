@@ -472,13 +472,13 @@ The site launched on 2026-11-13. Items still open below did not hold it up.
 - [x] Proofread all text, EN and German (ideally a native German speaker reviews the DE text) _(done, confirmed by the owner on 2026-12-28)_
 - [ ] Every CTA works: Contact, CV (both languages), GitHub, LinkedIn, booking link if used _(Audited 2026-11-09, still open: owner; e2e checks the links exist)_
 - [ ] OG preview checked on LinkedIn _(Audited 2026-11-09, still open: verified on 2026-11-08; re-check after the card changes)_
-- [ ] CV PDFs match the LinkedIn profile _(Audited 2026-11-09, still open: owner)_
+- [ ] CV PDFs match the LinkedIn profile _(2026-12-28: compared entry by entry and all job dates confirmed by the owner; showroom+ (#184) and E.STYLE (#186) corrected in the CV. Left: the new PDF on LinkedIn, and one look at the FOREO entry there)_
 - [x] DMARC at `p=reject`; test email delivered _(2026-12-28: infra #25 applied, the live record checked, a contact-form message delivered)_
 - [x] Remove any placeholder or test content _(2026-11-10: source and all 10 live pages searched, nothing found; the unused `comingSoon` fallback in `Home.astro` stays on purpose)_
 
 ### After launch
 
-- [ ] Add the site URL to LinkedIn, GitHub profile, CV, and email signature _(Audited 2026-11-09, still open: after launch)_
+- [ ] Add the site URL to LinkedIn, GitHub profile, CV, and email signature _(2026-12-28: on LinkedIn, the GitHub profile and the CV; the signature is to be confirmed)_
 - [ ] Share a short LinkedIn post about how the site is built _(Audited 2026-11-09, still open: after launch)_
 - [ ] Review analytics and Search Console after two weeks _(Audited 2026-11-09, still open: after launch; there are no analytics, only Search Console)_
 
