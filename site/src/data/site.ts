@@ -2,7 +2,7 @@
 import type { Locale } from '../i18n';
 
 export const GITHUB_URL = 'https://github.com/lasiurusbat';
-export const LINKEDIN_URL = 'https://www.linkedin.com/in/vedad-dizdarevic-b154305/';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/vedad-dizdarevic/';
 /**
  * Each language in its own language, so the switch reads correctly in either UI locale. The link
  * text is "EN" plus a screen-reader-only "English": WCAG 2.5.3 wants the accessible name to start
