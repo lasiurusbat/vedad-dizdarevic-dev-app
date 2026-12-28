@@ -56,7 +56,7 @@ export const en = {
   aboutFactsTitle: 'At a glance',
   aboutFacts: [
     { label: 'Background', value: '3D/CGI, more than ten years' },
-    { label: 'Training', value: 'DevOps Engineer diploma, DataScientest, July 2024' },
+    { label: 'Training', value: 'DevOps Engineer diploma, DataScientest (now Liora), July 2024' },
     { label: 'Working towards', value: 'AWS Certified Solutions Architect – Associate' },
     { label: 'Open to', value: 'Full-time roles and freelance work' },
     { label: 'Languages', value: 'Bosnian/Serbian/Croatian (native), English and German (C1)' },
@@ -182,6 +182,7 @@ export const en = {
 
   certsTitle: 'Certifications',
   certInProgress: 'In progress',
+  certIssuerNow: 'now',
   certVerify: 'Verify',
 
   readCaseStudy: 'Read the case study',

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-for (const [path, title, inProgress] of [
-  ['/', 'Certifications', 'In progress'],
-  ['/de/', 'Zertifizierungen', 'In Vorbereitung'],
+for (const [path, title, inProgress, issuer] of [
+  ['/', 'Certifications', 'In progress', 'DataScientest (now Liora)'],
+  ['/de/', 'Zertifizierungen', 'In Vorbereitung', 'DataScientest (heute Liora)'],
 ] as const) {
   test(`credentials on ${path}`, async ({ page }) => {
     await page.goto(path);
@@ -10,6 +10,7 @@ for (const [path, title, inProgress] of [
     await expect(skills.getByRole('heading', { name: title })).toBeVisible();
     await expect(skills.getByText('AWS Certified Solutions Architect – Associate')).toBeVisible();
     await expect(skills.getByText(inProgress)).toBeVisible();
+    await expect(skills.getByText(issuer, { exact: true })).toBeVisible();
     // No badge until the certification is earned, and every verify link is external.
     await expect(skills.locator('img')).toHaveCount(0);
     for (const a of await skills.locator('a[href^="https://"]').all()) {
