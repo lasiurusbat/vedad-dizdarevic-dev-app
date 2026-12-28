@@ -4,7 +4,7 @@ Source for the personal portfolio site of Vedad Dizdarevic, Cloud & DevOps Engin
 
 The site is itself a portfolio project: a static, bilingual (EN/DE) site with infrastructure as code, CI/CD and monitoring. This repo holds the application. Terraform lives in the sibling **infra** repo.
 
-> **Status:** the site is live in English and German, with four case studies (Sorted, Rain Alert, this site, and WhoCalledBack, in progress), a Typst CV in both languages (Sorted first, as Cloud and DevOps experience), the contact form and a Work with me grid that links each service to the case study section that shows it. Hardening, monitoring and operations are done; the launch phase waits on a device and proofreading pass. Remaining work is in the [implementation plan](documentation/implementation-plan.md) and [next steps](documentation/next-steps.md).
+> **Status:** the site is live in English and German, with four case studies (Sorted, Rain Alert, this site, and WhoCalledBack, in progress), a Typst CV in both languages (Sorted first, as Cloud and DevOps experience), the contact form and a Work with me grid that links each service to the case study section that shows it. It launched on 2026-11-13; hardening, monitoring and operations are done. What comes next is in the [implementation plan](documentation/implementation-plan.md) and [next steps](documentation/next-steps.md).
 
 ## Architecture
 
@@ -78,4 +78,4 @@ ESLint, Prettier, gitleaks, the Worker tests, the unit tests, the site build wit
 - [Roadmap](documentation/roadmap.md): milestones and schedule
 - [Next steps](documentation/next-steps.md): where the last session stopped
 - [Runbook](documentation/runbook.md): alarms, rollbacks and key rotation
-- [Launch test script](documentation/launch-test-script.md): the owner's device and proofreading pass
+- [Launch test script](documentation/launch-test-script.md): the checks that need a person and real devices

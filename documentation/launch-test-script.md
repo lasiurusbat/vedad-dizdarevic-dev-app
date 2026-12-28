@@ -2,6 +2,8 @@
 
 The checks only a person with real devices can do, from [Phase 11 of the implementation plan](implementation-plan.md#phase-11-launch). Playwright already covers layout, axe, console errors and broken images in Chromium; this script covers what it cannot: real phones, other browsers, the content, and the people-facing details.
 
+**Status 2026-12-28:** the site launched on 2026-11-13. The owner has done the desktop browser test, the proofreading and the Android phone test. Open: iPhone Safari (the owner has no iPhone). Reuse this script after larger changes.
+
 Go through it once per device. Note any failure as a short line (device, page, what happened) and hand the list over; fix each one in its own small PR.
 
 Live site: `https://vedad-dizdarevic.dev`. German: `https://vedad-dizdarevic.dev/de/`.
@@ -77,7 +79,7 @@ Chromium is covered by Playwright, so Firefox and Safari matter most.
 
 ## 7. CV and profiles
 
-- [ ] Open both CV PDFs from the site. Compare, line by line, with the LinkedIn profile: job titles, dates, employers, skills, languages, diploma. LinkedIn needs Sorted as a current position (Founder & Cloud/DevOps Engineer, since Sep 2026) and English and German at C1, as on the CV.
+- [ ] Open both CV PDFs from the site. Compare, line by line, with the LinkedIn profile: job titles, dates, employers, skills, languages, diploma. LinkedIn has an English and a German profile; check both, and that the PDF uploaded there is the current one.
 - [ ] The PDFs contain no phone number, street address, date of birth or private email (the build checks this; look once yourself).
 - [ ] The CV links to `hello@vedad-dizdarevic.dev` and the site address.
 

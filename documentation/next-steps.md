@@ -2,13 +2,34 @@
 
 Working log for picking up where the last session stopped. Task-level detail stays in [implementation-plan.md](implementation-plan.md), the schedule in [roadmap.md](roadmap.md). Overwrite this file at the end of each session.
 
-## 2026-12-28: launch recorded, DMARC at `p=reject`
+## 2026-12-28: after launch: DMARC, CV and LinkedIn
 
-- **Infra #25:** `dmarc_policy` moved from `quarantine` to `reject`, merged and applied; the live record says `p=reject`. Evidence: six aggregate reports from Google and Microsoft (2026-11-10 to 2026-12-22, 8 messages), all sent through Purelymail, all passing DKIM and SPF with both aligned, no unknown senders. The owner then sent a message through the contact form and it arrived.
-- **Still to see:** SES is in none of those reports; its evidence is the header check of 2026-11-10. If a later report shows legitimate mail failing both checks, set `dmarc_policy` back to `quarantine`.
-- **Infra #26 (merged):** CI uses the latest Terraform on every run (the owner's preference; the ignored `.terraform-version` pin is gone), and `ignore_changes` on the SES configuration set's `delivery_options` stops the `max_delivery_seconds` 0 to null change that every plan repeated. That is a provider bug (hashicorp/terraform-provider-aws#51115); remove the workaround when it is fixed.
-- **Launch:** the site launched on 2026-11-13. The browser test, the proofreading and the Android phone test are done, with no problems found on the phone. Untested: iPhone Safari, because the owner has no iPhone ([launch-test-script.md](launch-test-script.md), section 2).
-- **Next:** the LinkedIn to-do list (2026-12-03, below), Search Console, and the SRE-Project case study, which waits on the owner's build notes and screenshots.
+**State:** the site launched on 2026-11-13. Everything up to #185 and infra #26 is merged; #186 (CV) and the PR that wrote this section were open.
+
+**Done:**
+
+- **DMARC at `p=reject` (infra #25):** applied, and the live record checked. Evidence: six aggregate reports from Google and Microsoft (2026-11-10 to 2026-12-22, 8 messages), all sent through Purelymail, all aligned on DKIM and SPF, no unknown senders. The owner's contact-form message arrived the same day. SES is in none of those reports; its evidence is the header check of 2026-11-10.
+- **Infra #26:** CI installs the latest Terraform on every run (the owner's preference), and the SES change that every plan repeated is gone (`ignore_changes`; provider bug hashicorp/terraform-provider-aws#51115).
+- **Site:** shorter contact form success message (#181), the new LinkedIn address (#179), and Liora as the diploma issuer's current name (#185).
+- **CV:** showroom+ (formerly reINVENT) ended in October 2026 (#184) and E.STYLE in December 2020 (#186). The owner confirmed every other job date. `cv/build-private.sh` builds the copies with the phone number (#180).
+- **LinkedIn:** the English and German profiles were brought in line with the CV.
+- **Asset pruning works:** the deploy logs show it deleting old files since 2026-12-04.
+- **Tests by the owner:** desktop browsers, proofreading and an Android phone, no problems. iPhone Safari is untested, because the owner has no iPhone; running the e2e tests in Playwright's WebKit would cover part of it.
+
+**Next, owner:**
+
+1. Merge #186, then upload the new public CV to LinkedIn.
+2. Read the DMARC reports for two weeks. If legitimate mail fails both checks, set `dmarc_policy` back to `quarantine`.
+3. Look at Search Console: errors and queries.
+4. Ads-Platform: #11 (OIDC) is merged, so delete its three repository secrets and deactivate the old AWS key, and the Terraform-made `Grafana` user's key if that stack still runs.
+5. Notes and screenshots for the compact SRE-Project case study.
+6. An AWS exam date when there is one.
+
+**Next, Claude:**
+
+- The SRE-Project case study, once the notes are there (see the post-launch backlog in the implementation plan).
+- Optional: Ansible in the site's Skills (`site/src/data/skills.ts`), to match the CV; an e2e run in WebKit.
+- About 2027-01-28: check that the first automatic rotation of the Worker key passed, then update the date in the runbook.
 
 ## 2026-12-08: infra Dependabot plan fixed
 
@@ -23,44 +44,11 @@ The five open issues in the app repo are closed; neither repo has an open issue.
 - **Duplicates:** `links.yml` now comments on the bot's open "Broken external links" issue instead of opening another (#173). The lookup was tried locally; the comment step has not run in Actions yet. `gh issue list --author 'app/github-actions'` matches nothing, so the workflow filters on the returned `author.login`.
 - **Worker key rotation failed (#96):** stale. The first attempt on 2026-11-09 stopped at the AWS login with no `role-to-assume` (most likely `AWS_ROTATION_ROLE_ARN` was not set yet), before any key was touched. The re-run and the scheduled runs of 11-16, 11-23 and 11-30 passed.
 
-## Stopped at: 2026-12-03, evening (CV merged, LinkedIn half done)
+## 2026-12-03: CV reworked
 
-**State:** #167 (CV rework) and #168 (Ansible in the CV) are merged; #169 (Udemy certificate in the CV) was merged afterwards. Ads-Platform #11 (OIDC) is open in that repository. The owner is updating LinkedIn step by step against the CV; done so far: headline, location, Open to work, Sorted as current position (text, skills, two media links), certifications reviewed.
-
-### Next session: to-do
-
-**LinkedIn (owner, Claude checks screenshots against the CV):**
-
-1. **Experience, duplicates.** showroom+ appears twice: "Senior 3D Artist, reINVENT" (s+ logo, Jul 2024 – Oct 2026, Munich, remote) and "Senior 3D Artist, SHOWROOM" (Jul 2024 – 2026). Answered on 2026-12-28: reINVENT was renamed to showroom+ and the job ended in October 2026 (the CV now says so); keep one entry, showroom+, Jul 2024 – Oct 2026. Journee appears twice: delete "Senior Artist, Journee" (Jul 2023 – 2023, −5 mos), keep "Senior Unreal Artist".
-2. **Experience, texts.** Replace the showroom+, Journee and GritWorld descriptions with the CV's one-liners (no "transferable" clauses).
-3. **Certifications.** The diploma's issuer is "DevUniversity France" on LinkedIn but DataScientest on the CV and site (verification link on `document-factory.datascientest.com`): answered on 2026-12-28: the diploma says DataScientest, so change LinkedIn; the CV and site are right. Add skills to each certificate (diploma: DevOps, Terraform, AWS, Kubernetes, CI/CD).
-4. **Skills clean-up.** Delete the mismatches (Engineering change request (ECR), Social Networking, Private Clouds, Max, SQLAlchemy); replace SES, KMS and Gitlab with LinkedIn's list entries and add Amazon ECR; add Ansible, CI/CD, GitHub Actions, IaC, DevOps, Linux, Prometheus, Argo CD, Helm, Cloudflare, PostgreSQL, AWS Lambda, Amazon VPC, Splunk, each linked to Sorted or the diploma; link the unlinked AWS skills to Sorted; keep three 3D skills (Unreal Engine, 3D, Autodesk 3ds Max) and delete the rest.
-5. **About.** Paste the short version (first line "I build and run cloud platforms as code.", Ansible in the tools line, no six weeks, no Azure/GCP claim); set Top skills: AWS, Terraform, Kubernetes, CI/CD, DevOps.
-6. **Projects.** WhoCalledBack (in progress), Rain Alert, the portfolio, SRE-Project; not Sorted (it is Experience).
-7. **Languages.** German and English at Full professional proficiency, Bosnian/Serbian/Croatian native.
-8. **Featured.** The portfolio and `https://vedad-dizdarevic.dev/projects/sorted/` (LinkedIn's preview needed a retry; the Post Inspector forces a fresh fetch).
-9. **Intro.** Website link `https://vedad-dizdarevic.dev` ("Portfolio") and `hello@` in Contact info; decide Open to work visibility (Everyone with the green frame, or Recruiters only).
-10. Optional: a German profile (Claude writes the text), one or two recommendations from former leads.
-
-**Owner, outside LinkedIn:**
-
-- Send Steve the feedback reply that asks which requirements were missing.
-- Merge Ads-Platform #11, then delete its three repository secrets, deactivate the old key in account `135053047465`, and the Terraform-made `Grafana` user's key if that stack still runs.
-- Say whether there is any Azure or GCP experience (course, project, certificate); until then neither is claimed anywhere.
-- Paste the next job ads before applying; keep a log of applications (role, level, CV version, how far it got). The three rejections so far all went out with the old CV.
-- An AWS exam date when there is one.
-
-**Claude, once the owner answers:**
-
-- Optional: Ansible in the site's Skills (`site/src/data/skills.ts`), to match the CV.
-
-### Earlier today
-
-
-- **Why:** the owner still gets mostly rejections. The old CV put all DevOps work under "Projects" and listed only 3D jobs as experience, with "transferable to DevOps" clauses; Sorted's strongest facts (sole engineer, six weeks to live, 22 Terraform tests, keyless releases, GuardDuty scanning, −64% dev cost, monitoring) were only on the site.
-- **#167:** Sorted is the first entry of a new "Cloud and DevOps experience" section after Skills, as "Founder & Cloud/DevOps Engineer" (the owner's own business), with five points from its case study. Profile rewritten and shorter. Further projects cut to one point each, WhoCalledBack to three (cost, pipeline, row-level security); "Additional work" removed. The 3D jobs are "Earlier career", one plain line each. Skills: Cloudflare, GuardDuty, Lambda, Helm and Better Stack in; Windows, Jira, Stripe, React and Express out. English and German at C1, in the CV and About (e2e updated). The WhoCalledBack title had lost "(in progress)" in the published PDF (an unquoted comma in YAML); now quoted. Both PDFs at 2 pages, with room left on page 2.
-- **Ads-Platform:** the CV claimed a GitLab pipeline; the repo has GitHub Actions with stored AWS keys, and it is a fork of a course repository. The CV now says so. #11 there adds a deploy role trusted by GitHub OIDC (immutable subject, `main` only, scoped to the ECR repository and the service) and skips the deploy while `AWS_DEPLOY_ROLE_ARN` is unset. Not applied: the stack ran in account `135053047465`, not the shared account. Owner: delete the three repository secrets, deactivate the old key, and the Terraform-made `Grafana` IAM user's key if that stack still runs.
-- **Waiting on the owner:** update LinkedIn to match (Sorted as current position, C1); an AWS exam date when there is one; two or three job ads that rejected the owner, to compare with the CV. `hello@` stays the address on the CV; Outlook may still junk it (see 2026-11-10).
+- **#167:** Sorted is the first entry of a new "Cloud and DevOps experience" section after Skills, as "Founder & Cloud/DevOps Engineer", with five points from its case study. Shorter profile; further projects cut to one point each, WhoCalledBack to three; the 3D jobs are "Earlier career", one plain line each. English and German at C1, in the CV and About. The WhoCalledBack title had lost "(in progress)" in the published PDF (an unquoted comma in YAML); now quoted. Both PDFs at 2 pages.
+- **#168, #169:** Ansible and the Udemy certificate in the CV.
+- **Ads-Platform:** the CV now says GitHub Actions, not GitLab, and that the app is a course repository's. Its #11 replaces the stored AWS keys with a deploy role trusted through GitHub OIDC, and skips the deploy while `AWS_DEPLOY_ROLE_ARN` is unset.
 
 ## 2026-11-24: EKS first in Skills and the CV; a Dependabot fix
 
