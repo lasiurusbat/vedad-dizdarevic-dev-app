@@ -3,6 +3,9 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # The footer's year is set at build time, so rebuild just after New Year (UTC, like the runner's clock).
+  schedule:
+    - cron: '17 0 1 1 *'
   workflow_dispatch:
 
 permissions:
