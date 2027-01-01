@@ -1,0 +1,111 @@
+---
+/**
+ * The key of Padlock.astro: a shaft with two teeth, the owner and repository IDs. Drawn twice, once
+ * in front of the lock and once seen through it, each clipped to its side of the lock's face.
+ */
+import type { frame, Layout } from './shape';
+
+interface Props {
+  layout: Layout;
+  at: ReturnType<typeof frame>;
+  clip: string;
+}
+
+const { layout, at, clip } = Astro.props;
+const { x, y, key } = layout;
+const { r, tooth, length, bow, collar, pin } = key;
+const start = x - length;
+const corner = tooth * 0.16;
+const slant = length * 0.09;
+/** `side`: -1 above the shaft, 1 below it. */
+const toothPath = (side: number) =>
+  `M${start} ${y + side * r}H${x}V${y + side * (r + tooth - corner)}L${x - slant} ${y + side * (r + tooth)}` +
+  `H${start + slant}L${start} ${y + side * (r + tooth - corner)}Z`;
+const tip = x + pin;
+const ids = [
+  { text: '@123456', side: -1 },
+  { text: '@456789', side: 1 },
+];
+---
+
+<g clip-path={`url(#${clip})`}>
+  <g data-key transform={at.key}>
+    <g data-turn transform={at.turn}>
+      <path class="metal" d={toothPath(-1) + toothPath(1)}></path>
+      {ids.map(({ text, side }) => (
+        <text
+          class="id"
+          x={x - length / 2}
+          y={y + side * (r + tooth / 2) + key.font * 0.35}
+          font-size={key.font}
+          text-anchor="middle"
+        >
+          {text}
+        </text>
+      ))}
+      <circle class="metal" cx={bow.x} cy={y} r={bow.r}></circle>
+      <circle class="knurl fine" cx={bow.x} cy={y} r={bow.r - 7}></circle>
+      <circle class="inner fine" cx={bow.x} cy={y} r={bow.r - 13}></circle>
+      <circle class="metal eye" cx={bow.x - bow.r * 0.18} cy={y} r={bow.r * 0.34}></circle>
+    </g>
+    <path
+      class="metal"
+      d={`M${collar} ${y - r}H${tip - r / 2}Q${tip} ${y - r} ${tip} ${y}T${tip - r / 2} ${y + r}H${collar}Z`}
+    ></path>
+    <path class="light fine" d={`M${collar + 18} ${y - r + 5}H${tip - r}`}></path>
+    <path
+      class="metal"
+      d={`M${collar - 10} ${y - r - 7}h10v${2 * r + 14}h-10zM${collar + 5} ${y - r - 4}h7v${2 * r + 8}h-7z`}
+    ></path>
+    {key.name && (
+      <text
+        data-name
+        x={key.name.x}
+        y={y + 6}
+        font-size={key.name.font}
+        text-anchor="middle"
+        opacity={at.name}
+      >
+        octo-org/octo-repo
+      </text>
+    )}
+  </g>
+</g>
+
+<style>
+  .metal {
+    fill: color-mix(in srgb, var(--accent) 20%, var(--bg));
+    stroke: var(--accent);
+    stroke-width: 1.8;
+  }
+
+  .eye {
+    fill: var(--bg);
+  }
+
+  .inner,
+  .knurl {
+    fill: none;
+    stroke: var(--accent);
+    stroke-opacity: 0.5;
+    stroke-width: 1.1;
+  }
+
+  /* The milled edge of the key's head. */
+  .knurl {
+    stroke-width: 6;
+    stroke-opacity: 0.32;
+    stroke-linecap: butt;
+    stroke-dasharray: 1.2 3.2;
+  }
+
+  .light {
+    stroke: var(--fg);
+    stroke-opacity: 0.35;
+    stroke-width: 1.3;
+  }
+
+  :global(.small) .metal {
+    stroke-width: 11;
+  }
+</style>

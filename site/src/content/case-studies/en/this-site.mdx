@@ -5,7 +5,7 @@ seo:
   title: 'Private S3 behind a Cloudflare Worker, with Terraform'
   description: 'How this portfolio runs: a private S3 bucket behind a Cloudflare Worker, AWS and Cloudflare in Terraform, and GitHub Actions with OIDC, not stored keys.'
 published: 2026-11-07
-updated: 2026-12-04
+updated: 2027-01-01
 problem: 'I built this portfolio with the practices I would use on a client platform, at portfolio scale and close to zero cost. It had to be private by default, rebuildable from code, deployable without stored keys, and open about what is not done yet.'
 stack: ['Cloudflare Workers', 'AWS S3', 'Terraform', 'GitHub Actions', 'Astro']
 facts:
@@ -85,6 +85,8 @@ GitHub Actions assumes AWS roles through OIDC. A small bootstrap stack, applied 
 A fourth role, **`vdd-key-rotation`**, is created with the rest of the infrastructure and trusts the app repository's `main` branch. It can list, create, update and delete the access keys of one IAM user, the Worker's, and nothing else. A weekly workflow uses it to replace that key once it is 80 days old: it creates the new key, checks that it can read the site bucket, sets the Worker's secrets, runs the smoke test and only then deletes the old key.
 
 GitHub now issues immutable subjects (`repo:<owner>@<ownerId>/<repo>@<repoId>`), so the roles trust the numeric owner and repository IDs. A new repository that reuses the name gets a new ID and no access.
+
+<ArticleLink slug="github-actions-aws-oidc-immutable-subject" label="The error this causes, and the fix" />
 
 ## Two repositories, two pipelines
 

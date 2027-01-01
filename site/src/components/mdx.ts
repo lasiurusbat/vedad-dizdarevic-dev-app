@@ -3,6 +3,7 @@
  * to `<Content components={...} />`. Add a component here and every case study can use it; images
  * are still imported in the MDX file that shows them.
  */
+import ArticleLink from './ArticleLink.astro';
 import ArchitectureDiagram from './ArchitectureDiagram.astro';
 import CostComparison from './CostComparison.astro';
 import DashboardMap from './DashboardMap.astro';
@@ -17,6 +18,7 @@ import TradeOff from './TradeOff.astro';
 
 export const mdxComponents = {
   ArchitectureDiagram,
+  ArticleLink,
   CostComparison,
   DashboardMap,
   Limitations,

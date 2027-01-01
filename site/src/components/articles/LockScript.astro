@@ -1,0 +1,16 @@
+---
+/**
+ * Starts every padlock on the page. Its own component, so that the page loads one script: a script
+ * in each of KeyMark.astro and SubjectKey.astro would import a shared one, found only after the
+ * first loads, and one inside an <svg> does not load as a module.
+ */
+---
+
+<script>
+  import { initKeyMark, initSubjectKey } from '../../scripts/lock';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-subject-key]'))
+    initSubjectKey(root);
+  for (const svg of document.querySelectorAll<SVGSVGElement>('[data-padlock="mark"]'))
+    initKeyMark(svg);
+</script>

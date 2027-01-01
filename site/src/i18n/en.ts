@@ -39,6 +39,7 @@ export const en = {
   menu: 'Menu',
   language: 'Language',
   navWork: 'Work',
+  navArticles: 'Articles',
   navSkills: 'Skills',
   navAbout: 'About',
   navHire: 'Work with me',
@@ -48,6 +49,8 @@ export const en = {
   linkedin: 'LinkedIn',
 
   workTitle: 'Selected work',
+  articlesTitle: 'Articles',
+  inEnglish: 'in English',
   skillsTitle: 'Skills',
   aboutTitle: 'About',
   aboutLead: 'I moved into cloud and DevOps engineering after more than a decade in 3D/CGI.',

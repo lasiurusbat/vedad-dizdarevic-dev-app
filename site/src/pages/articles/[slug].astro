@@ -1,0 +1,87 @@
+---
+import { render } from 'astro:content';
+import ArticleRail from '../../components/articles/ArticleRail.astro';
+import DeniedCalls from '../../components/articles/DeniedCalls.astro';
+import MarkedCode from '../../components/articles/MarkedCode.astro';
+import SubjectEndings from '../../components/articles/SubjectEndings.astro';
+import SubjectKey from '../../components/articles/SubjectKey.astro';
+import ExternalLink from '../../components/ExternalLink.astro';
+import { OWNER } from '../../data/site';
+import { localeUrl } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { articlePath, getArticles } from '../../lib/articles';
+import { articleLd } from '../../lib/structuredData';
+
+export async function getStaticPaths() {
+  return (await getArticles()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, summary, seo, published, updated, illustration, outline } = entry.data;
+const { Content, headings } = await render(entry);
+
+// The outline is written by hand, so a renamed heading must fail the build, not break the rail.
+if (outline) {
+  const inText = headings.filter((h) => h.depth === 2).map((h) => h.slug);
+  const inOutline = outline.sections.map((s) => s.id);
+  if (inText.join() !== inOutline.join())
+    throw new Error(`${entry.id}: outline [${inOutline}] does not match the headings [${inText}]`);
+}
+
+const path = articlePath(entry.id);
+const shown = updated ?? published;
+const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const components = { DeniedCalls, ExternalLink, MarkedCode, SubjectEndings };
+---
+
+<Base
+  title={seo.title}
+  description={seo.description}
+  locale="en"
+  alternates={{ en: path }}
+  article={entry.id}
+  jsonLd={articleLd({
+    locale: 'en',
+    headline: title,
+    description: seo.description,
+    path,
+    slug: entry.id,
+    published,
+    updated,
+  })}
+>
+  <article class="pt-section">
+    <header class="max-w-page px-gutter mx-auto">
+      <h1 class="max-w-[17em] text-4xl">{title}</h1>
+      <p class="text-muted mt-4 max-w-[42em] text-xl">{summary}</p>
+      <p class="text-muted mt-3 text-sm">
+        <a href={localeUrl('en')} class="inline-flex min-h-11 items-center underline">
+          {OWNER}
+        </a>
+        {updated ? ', updated ' : ', '}
+        <time datetime={shown.toISOString().slice(0, 10)}>{date.format(shown)}</time>
+      </p>
+    </header>
+    {illustration === 'key' && (
+      <div class="mt-8">
+        <SubjectKey />
+      </div>
+    )}
+    <div class:list={['max-w-page px-gutter mx-auto py-12 lg:py-16', outline && 'with-rail']}>
+      {outline && <ArticleRail outline={outline} />}
+      <div class="prose article">
+        <Content components={components} />
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  @media (min-width: 64rem) {
+    .with-rail {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 44rem);
+      gap: clamp(2rem, 6vw, 5.5rem);
+    }
+  }
+</style>

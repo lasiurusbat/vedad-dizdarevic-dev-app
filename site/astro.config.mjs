@@ -2,9 +2,9 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
-import { caseStudyDates } from './sitemap-dates.mjs';
+import { contentDates } from './sitemap-dates.mjs';
 
-const lastChanged = caseStudyDates();
+const lastChanged = contentDates();
 
 export default defineConfig({
   site: 'https://vedad-dizdarevic.dev',
@@ -16,13 +16,15 @@ export default defineConfig({
       i18n: { defaultLocale: 'en', locales: { en: 'en', de: 'de' } },
       // Legal pages are noindex.
       filter: (page) => !/\/(impressum|datenschutz)\/$/.test(page),
-      // Case studies only: the home pages have no tracked date, so they claim none.
+      // Case studies and articles only: the home pages have no tracked date, so they claim none.
       serialize: (item) => {
         const lastmod = lastChanged.get(new URL(item.url).pathname);
         return lastmod ? { ...item, lastmod } : item;
       },
     }),
   ],
+  // Shiki colours code with `style` attributes, which the CSP rejects.
+  markdown: { syntaxHighlight: false },
   trailingSlash: 'always',
   // `/` is English, `/de/` is German. Pages for German live in src/pages/de/.
   i18n: {

@@ -2,6 +2,7 @@
 import { type Locale, useTranslations } from '../i18n';
 import { caseStudyPath, getCaseStudies, slugOf } from '../lib/caseStudies';
 import About from './About.astro';
+import ArticleList from './ArticleList.astro';
 import CaseStudyCard from './CaseStudyCard.astro';
 import ContactForm from './ContactForm.astro';
 import Credentials from './Credentials.astro';
@@ -18,7 +19,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const caseStudies = await getCaseStudies(locale);
-// Page order: pitch first (work, skills, about), then the freelance offer, then contact. Section
+// Page order: pitch first (work, articles, skills, about), then the freelance offer, then contact. Section
 // ids are the anchors the header links to.
 ---
 
@@ -37,6 +38,10 @@ const caseStudies = await getCaseStudies(locale);
       />
     ))}
   </div>
+</Section>
+
+<Section id="articles" title={t.articlesTitle}>
+  <ArticleList locale={locale} />
 </Section>
 
 <Section id="skills" title={t.skillsTitle}>

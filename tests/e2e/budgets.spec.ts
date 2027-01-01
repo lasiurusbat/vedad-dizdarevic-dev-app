@@ -21,6 +21,7 @@ const PAGES = [
   '/de/datenschutz/',
   '/projects/sorted/',
   '/de/projects/sorted/',
+  '/articles/github-actions-aws-oidc-immutable-subject/',
   '/projects/rainalert/',
   '/de/projects/rainalert/',
   '/projects/this-site/',
