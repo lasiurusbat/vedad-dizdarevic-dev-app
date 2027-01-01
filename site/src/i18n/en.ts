@@ -215,6 +215,7 @@ export const en = {
   caseCtaButton: 'Get in touch',
   caseCtaMore: 'See more work',
   caseNext: 'Next case study',
+  caseOthers: 'More case studies',
   casePrivateRepo: 'Private repository',
   caseStatus: 'Status',
   caseLive: 'Live',

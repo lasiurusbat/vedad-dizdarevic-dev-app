@@ -73,9 +73,21 @@ interface ArticleInput {
   path: string;
   slug: string;
   published: Date;
+  /** When the content last changed; left out until it has. */
+  updated?: Date;
 }
 
-export function articleLd({ locale, headline, description, path, slug, published }: ArticleInput) {
+const day = (date: Date) => date.toISOString().slice(0, 10);
+
+export function articleLd({
+  locale,
+  headline,
+  description,
+  path,
+  slug,
+  published,
+  updated,
+}: ArticleInput) {
   return {
     '@context': CONTEXT,
     '@graph': [
@@ -87,7 +99,8 @@ export function articleLd({ locale, headline, description, path, slug, published
         url: absolute(path),
         mainEntityOfPage: absolute(path),
         image: absolute(ogImagePath(locale, slug)),
-        datePublished: published.toISOString().slice(0, 10),
+        datePublished: day(published),
+        ...(updated && { dateModified: day(updated) }),
         author: personLd(locale),
       },
       {

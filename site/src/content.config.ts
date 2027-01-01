@@ -25,6 +25,11 @@ const caseStudies = defineCollection({
     seo: z.object({ title: z.string().max(60), description: z.string().min(70).max(160) }),
     /** The day this page first went live, for the structured data. */
     published: z.coerce.date(),
+    /**
+     * The day the content last changed for a reader (not markup, metadata or dependency edits). Goes
+     * into the structured data and the sitemap; leave it out until there is such a change.
+     */
+    updated: z.coerce.date().optional(),
     /** The problem or goal in a sentence or two. */
     problem: z.string(),
     stack: z.array(z.string()).min(1),

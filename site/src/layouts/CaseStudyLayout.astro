@@ -6,7 +6,7 @@ import Ports from '../components/illustrations/Ports.astro';
 import Umbrella from '../components/illustrations/Umbrella.astro';
 import CTAButton from '../components/CTAButton.astro';
 import { articleLd } from '../lib/structuredData';
-import type { CaseStudy } from '../lib/caseStudies';
+import type { CaseStudy, CaseStudyLink } from '../lib/caseStudies';
 import Base from './Base.astro';
 
 type IllustrationId = NonNullable<CaseStudy['data']['illustration']>;
@@ -26,18 +26,30 @@ interface Props {
   /** Title and description for search results and link previews. */
   seo: CaseStudy['data']['seo'];
   published: Date;
+  updated?: Date;
   /** Picks the page's share image. */
   slug: string;
   /** Where translations of this case study live; see Base. */
   alternates?: Partial<Record<Locale, string>>;
   /** Symbolic art beside the title on wide screens; none when unset. */
   illustration?: IllustrationId;
-  /** The case study to read next, linked at the foot of the closing band. */
-  next?: { title: string; href: string };
+  /** The other case studies, linked at the foot of the closing band; the first is the next to read. */
+  others?: CaseStudyLink[];
 }
 
-const { locale, title, summary, seo, published, slug, alternates, illustration, next } =
-  Astro.props;
+const {
+  locale,
+  title,
+  summary,
+  seo,
+  published,
+  updated,
+  slug,
+  alternates,
+  illustration,
+  others = [],
+} = Astro.props;
+const [next, ...more] = others;
 const t = useTranslations(locale);
 const Illustration = illustration && illustrations[illustration];
 ---
@@ -55,6 +67,7 @@ const Illustration = illustration && illustrations[illustration];
     path: Astro.url.pathname,
     slug,
     published,
+    updated,
   })}
 >
   {/*
@@ -86,7 +99,8 @@ const Illustration = illustration && illustrations[illustration];
     Every case study ends with a way to act on it: a band across the page, outside the article's
     column, opened by the same faded hairline as the home sections and a soft bloom below it.
     The contact is the primary action; the way back to the other work is secondary. Under them,
-    past a second hairline, the next case study, so a reader can go on without the home page.
+    past a second hairline, the next case study and then the rest, so a reader (and a search
+    engine) can reach every project without the home page.
   */}
   <aside class="closing" aria-labelledby="case-cta-title">
     <div class="max-w-page px-gutter closing-inner mx-auto">
@@ -111,6 +125,20 @@ const Illustration = illustration && illustrations[illustration];
             </span>
           </span>
         </a>
+        {more.length > 0 && (
+          <nav class="more-cases" aria-labelledby="more-cases-title">
+            <p id="more-cases-title" class="next-label">
+              {t.caseOthers}
+            </p>
+            <ul role="list">
+              {more.map(({ title, href }) => (
+                <li>
+                  <a href={href}>{title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
     )}
   </aside>
@@ -194,6 +222,27 @@ const Illustration = illustration && illustrations[illustration];
 
   .next-case:hover .next-title,
   .next-case:focus-visible .next-title {
+    text-decoration-color: currentColor;
+  }
+
+  /* The rest: smaller than the next one, each link a full touch target. */
+  .more-cases {
+    margin-top: 2rem;
+  }
+
+  .more-cases a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 2.75rem;
+    padding-block: 0.25rem;
+    text-decoration: underline;
+    text-decoration-color: var(--divider);
+    text-underline-offset: 0.2em;
+  }
+
+  .more-cases a:hover,
+  .more-cases a:focus-visible {
     text-decoration-color: currentColor;
   }
 

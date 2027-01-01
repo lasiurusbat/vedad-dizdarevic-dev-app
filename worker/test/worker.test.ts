@@ -95,6 +95,19 @@ describe('redirects', () => {
     expect(response.headers.get('Location')).toBe('/de/?ref=cv');
   });
 
+  it.each([
+    ['/index.html', '/'],
+    ['/de/index.html?ref=cv', '/de/?ref=cv'],
+  ])('redirects %s to %s', async (from, to) => {
+    const response = await call(from);
+    expect(response.status).toBe(301);
+    expect(response.headers.get('Location')).toBe(to);
+  });
+
+  it('answers 404 for an index.html that does not exist', async () => {
+    expect((await call('/missing/index.html')).status).toBe(404);
+  });
+
   it('does not redirect when the directory page does not exist', async () => {
     const response = await call('/missing');
     expect(response.status).toBe(404);

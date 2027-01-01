@@ -68,6 +68,26 @@ test('the sitemap lists each page with its translation, and robots.txt points at
   expect(robots).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);
 });
 
+test('the sitemap and the structured data agree on when a case study last changed', async ({
+  page,
+}) => {
+  const entries = [...(await sitemap()).matchAll(/<url>(.*?)<\/url>/gs)].map((m) => ({
+    path: new URL(m[1]!.match(/<loc>([^<]+)/)![1]!).pathname,
+    lastmod: m[1]!.match(/<lastmod>(\d{4}-\d{2}-\d{2})/)?.[1],
+  }));
+  for (const { path, lastmod } of entries) {
+    if (!path.includes('/projects/')) {
+      expect(lastmod, path).toBeUndefined();
+      continue;
+    }
+    await page.goto(path);
+    const article = await ldNode(page, 'Article');
+    expect(lastmod, path).toBe(article.dateModified ?? article.datePublished);
+    expect(lastmod! >= String(article.datePublished), path).toBe(true);
+  }
+  expect(entries.find((e) => e.path === '/projects/whocalledback/')?.lastmod).toBe('2026-11-13');
+});
+
 test('every page has share tags and its own 1200 x 630 PNG', async ({ page }) => {
   const paths = await sitemapPaths();
   const images = new Set<string>();

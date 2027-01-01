@@ -43,20 +43,20 @@ export async function translationsOf(slug: string): Promise<Partial<Record<Local
   return result;
 }
 
+export interface CaseStudyLink {
+  title: string;
+  href: string;
+}
+
 /**
- * The case study after this one in display order, wrapping round to the first, so every page
- * points to another. Undefined when the language has only this one.
+ * Every other case study, starting with the one after this in display order and wrapping round, so
+ * the first is the one to read next. Empty when the language has only this one.
  */
-export async function nextCaseStudy(
-  locale: Locale,
-  slug: string,
-): Promise<{ title: string; href: string } | undefined> {
+export async function otherCaseStudies(locale: Locale, slug: string): Promise<CaseStudyLink[]> {
   const entries = await getCaseStudies(locale);
-  if (entries.length < 2) return undefined;
   const i = entries.findIndex((e) => slugOf(e) === slug);
-  const next = entries[(i + 1) % entries.length];
-  return {
-    title: next.data.title,
-    href: caseStudyPath(locale, slugOf(next)),
-  };
+  return [...entries.slice(i + 1), ...entries.slice(0, i)].map((e) => ({
+    title: e.data.title,
+    href: caseStudyPath(locale, slugOf(e)),
+  }));
 }
