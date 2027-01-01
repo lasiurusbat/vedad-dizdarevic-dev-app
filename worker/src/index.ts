@@ -117,7 +117,7 @@ export default {
 
     try {
       if (target.kind === 'directory') {
-        // `/foo` → 301 `/foo/`, but only when the page exists.
+        // `/foo` and `/foo/index.html` → 301 `/foo/`, but only when the page exists.
         const probe = await signedFetch(env, target.key, 'HEAD');
         if (probe.status !== 200) {
           return probe.status === 403 || probe.status === 404

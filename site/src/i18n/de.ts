@@ -200,6 +200,7 @@ export const de: Messages = {
   caseCtaButton: 'Kontakt aufnehmen',
   caseCtaMore: 'Weitere Projekte ansehen',
   caseNext: 'Nächste Fallstudie',
+  caseOthers: 'Weitere Fallstudien',
   casePrivateRepo: 'Privates Repository',
   caseStatus: 'Status',
   caseLive: 'Live',

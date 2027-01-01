@@ -30,6 +30,20 @@ describe('resolvePath', () => {
     });
   });
 
+  it('asks for a redirect check on an explicit index.html', () => {
+    expect(resolvePath('/index.html')).toEqual({
+      kind: 'directory',
+      key: 'index.html',
+      location: '/',
+    });
+    expect(resolvePath('/de/index.html')).toEqual({
+      kind: 'directory',
+      key: 'de/index.html',
+      location: '/de/',
+    });
+    expect(resolvePath('//evil.example/index.html')).toEqual({ kind: 'invalid' });
+  });
+
   it.each(['/a/../b', '/%2e%2e/secret', '/a//b', '//', '/a/%2e/b', '/a%5cb', '/%00', '/%E0%A4%A'])(
     'rejects %s',
     (path) => {

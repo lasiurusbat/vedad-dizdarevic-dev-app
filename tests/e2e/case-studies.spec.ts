@@ -159,6 +159,31 @@ test('the closing band links each case study to the next, wrapping round, in bot
   }
 });
 
+test('the closing band links every other case study exactly once, in both languages', async ({
+  page,
+}) => {
+  const slugs = ['sorted', 'rainalert', 'this-site', 'whocalledback'];
+  for (const [prefix, label] of [
+    ['', 'More case studies'],
+    ['/de', 'Weitere Fallstudien'],
+  ]) {
+    for (const slug of slugs) {
+      await page.goto(`${prefix}/projects/${slug}/`);
+      const band = page.locator('aside.closing');
+      await expect(band.getByRole('navigation', { name: label }).getByRole('link')).toHaveCount(2);
+      const hrefs = await band
+        .locator('a[href*="/projects/"]')
+        .evaluateAll((links) => links.map((l) => l.getAttribute('href')));
+      expect(hrefs.sort(), slug).toEqual(
+        slugs
+          .filter((s) => s !== slug)
+          .map((s) => `${prefix}/projects/${s}/`)
+          .sort(),
+      );
+    }
+  }
+});
+
 test('WhoCalledBack header illustration: decorative, four ports, beside the title on desktop only', async ({
   page,
 }) => {

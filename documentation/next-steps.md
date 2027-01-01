@@ -108,7 +108,7 @@ The five open issues in the app repo are closed; neither repo has an open issue.
 
 ### Day 6: closing-band links, tests, Skills, About, "How this site is built"
 
-- **Next-case link (#56):** the closing band of every case study ends with "Next case study", in display order and wrapping round (`nextCaseStudy()` in `lib/caseStudies.ts`). The loop is now Sorted → Rain Alert → this site → Sorted.
+- **Next-case link (#56):** the closing band of every case study ends with "Next case study", in display order and wrapping round (`otherCaseStudies()` in `lib/caseStudies.ts`; since January 2027 the remaining case studies are listed below it). The loop is now Sorted → Rain Alert → this site → Sorted.
 - **Tests (#57):** `tests/e2e/motion.spec.ts` (gallery buttons and fades, no-JS, hero variant, reduced motion) and `tests/e2e/components.spec.ts` (`TechStack`, `ScalingPath`, `DashboardMap`).
 - **Skills (#58):** eight groups from the CV's Technical Skills (October 2026) in `site/src/data/skills.ts`, platform first; Stripe and Windows left out.
 - **About (#59, #62):** a languages line from the CV; "Sorted" in the second paragraph links to its case study (`{sorted}` placeholder in the i18n string, split in `Home.astro`).

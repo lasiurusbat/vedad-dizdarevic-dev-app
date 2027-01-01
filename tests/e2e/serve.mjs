@@ -1,5 +1,5 @@
 // Minimal static server for site/dist, so the tests do not depend on `astro preview`.
-// Mirrors the Worker's rules: /foo/ -> foo/index.html, /foo -> 301 /foo/, missing -> 404.html + 404.
+// Mirrors the Worker's rules: /foo/ -> foo/index.html, /foo and /foo/index.html -> 301 /foo/, missing -> 404.html + 404.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -40,6 +40,10 @@ createServer(async (req, res) => {
   }
   if (!extname(clean) && !clean.endsWith('/') && (await exists(join(file, 'index.html')))) {
     res.writeHead(301, { Location: `${pathname}/` }).end();
+    return;
+  }
+  if (pathname.endsWith('/index.html') && (await exists(file))) {
+    res.writeHead(301, { Location: pathname.slice(0, -'index.html'.length) }).end();
     return;
   }
   let status = 200;
