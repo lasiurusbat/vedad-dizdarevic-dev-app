@@ -106,7 +106,7 @@ The Typst version is pinned in `.github/actions/setup-typst`. `cv/reference/` ho
 
 ## Add an article
 
-An article solves one problem people search for, in English: `site/src/content/articles/<slug>.mdx`, served at `/articles/<slug>/` (schema in `site/src/content.config.ts`).
+Topics, order and due dates are in Huticket (project `VDD`); put the issue key in the PR title, and move the card when the draft starts and when the article is live. An article solves one problem people search for, in English: `site/src/content/articles/<slug>.mdx`, served at `/articles/<slug>/` (schema in `site/src/content.config.ts`).
 
 1. Lead with the error text, put the fix first, and use only facts from the repos, logs or official docs. Replace names and IDs with `octo-org` examples.
 2. Write the `teaser` in both languages; the home page lists every article, newest first.

@@ -4,7 +4,7 @@ Source for the personal portfolio site of Vedad Dizdarevic, Cloud & DevOps Engin
 
 The site is itself a portfolio project: a static, bilingual (EN/DE) site with infrastructure as code, CI/CD and monitoring. This repo holds the application. Terraform lives in the sibling **infra** repo.
 
-> **Status:** the site is live in English and German, with four case studies (Sorted, Rain Alert, this site, and WhoCalledBack, in progress), a Typst CV in both languages (Sorted first, as Cloud and DevOps experience), the contact form and a Work with me grid that links each service to the case study section that shows it. It launched on 2026-11-13; hardening, monitoring and operations are done. What comes next is in the [implementation plan](documentation/implementation-plan.md) and [next steps](documentation/next-steps.md).
+> **Status:** the site is live in English and German, with four case studies (Sorted, Rain Alert, this site, and WhoCalledBack, in progress), a Typst CV in both languages (Sorted first, as Cloud and DevOps experience), the contact form, a Work with me grid that links each service to the case study section that shows it, and articles in English about single problems met while building it. It launched on 2026-11-13; hardening, monitoring and operations are done. What comes next is in the [implementation plan](documentation/implementation-plan.md) and [next steps](documentation/next-steps.md).
 
 ## Architecture
 
@@ -22,7 +22,7 @@ Browser → Cloudflare (DNS, CDN, TLS, Worker) → private S3 bucket (eu-central
 
 | Path                 | Contents                                                                       |
 | -------------------- | ------------------------------------------------------------------------------ |
-| `site/`              | Astro project (pages, components, case study MDX, EN/DE strings)               |
+| `site/`              | Astro project (pages, components, case study and article MDX, EN/DE strings)   |
 | `worker/`            | Cloudflare Worker (routing, caching, security headers), deployed with Wrangler |
 | `lambda/contact/`    | Contact form handler                                                           |
 | `case-studies/`      | Source notes and raw screenshots, one `cs_<project>/` folder per case study    |
