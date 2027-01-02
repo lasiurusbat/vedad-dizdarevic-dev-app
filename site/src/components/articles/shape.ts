@@ -27,8 +27,10 @@ export interface Layout {
     name?: { x: number; font: number };
   };
   body: {
-    /** Half the depth of the body. */
+    /** Half the depth of the body: as thin as the keyhole allows. */
     depth: number;
+    /** Of the rounded corners. */
+    radius: number;
     above: number;
     below: number;
     right: number;
@@ -51,7 +53,7 @@ export interface Layout {
 }
 
 export const WIDE: Layout = {
-  width: 1262,
+  width: 1298,
   height: 376,
   large: true,
   x: 560,
@@ -67,11 +69,11 @@ export const WIDE: Layout = {
     font: 19,
     name: { x: 318, font: 17 },
   },
-  body: { depth: 95, above: 150, below: 150, right: 1012 },
+  body: { depth: 26, radius: 40, above: 150, below: 150, right: 1048 },
   shackle: {
     heel: { x: 690, y: -118 },
-    toe: { x: 900, y: 118 },
-    bend: 985,
+    toe: { x: 940, y: 118 },
+    bend: 1021,
     bendWidth: 112,
     rod: 30,
     lift: 122,
@@ -97,11 +99,11 @@ export const NARROW: Layout = {
     into: 70,
     font: 11.5,
   },
-  body: { depth: 29, above: 82, below: 204, right: 294 },
+  body: { depth: 14, radius: 18, above: 84, below: 208, right: 302 },
   shackle: {
     heel: { x: 196, y: -62 },
-    toe: { x: 262, y: 54 },
-    bend: 282,
+    toe: { x: 274, y: 54 },
+    bend: 288,
     bendWidth: 45,
     rod: 13,
     lift: 30,

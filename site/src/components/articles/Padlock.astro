@@ -25,7 +25,7 @@ const { x, y, large, key, body, shackle, cam, display } = l;
 const id = `padlock-${variant}`;
 const pick = (big: number, little: number) => (large ? big : little);
 
-// The body: the left face in perspective, the front face, the top.
+// The body: a thin slab with rounded corners, its left edge in perspective.
 const dx = body.depth * SKEW_X;
 const dy = body.depth * SKEW_Y;
 const left = x - dx;
@@ -34,18 +34,36 @@ const { right } = body;
 const top = y + dy - body.above;
 const bottom = y + dy + body.below;
 const skew = `matrix(${SKEW_X} ${SKEW_Y} 0 1 ${x} ${y})`;
-const face = `M${front} ${top}H${right}V${bottom}H${front}Z`;
-const roof = `M${left} ${top - 2 * dy}L${front} ${top}H${right}L${right - 2 * dx} ${top - 2 * dy}Z`;
-const side = `M${left} ${top - 2 * dy}L${front} ${top}V${bottom}L${left} ${bottom - 2 * dy}Z`;
-const back = `M${left} ${top - 2 * dy}H${right - 2 * dx}V${bottom - 2 * dy}H${left}ZM${right - 2 * dx} ${bottom - 2 * dy}L${right} ${bottom}`;
+const R = body.radius;
+/** A rounded rectangle, `inset` from the front face's edge. */
+const plate = (inset: number) => ({
+  x: front + inset,
+  y: top + inset,
+  width: right - front - 2 * inset,
+  height: bottom - top - 2 * inset,
+  rx: R - inset,
+});
+// The slab's rim: the outline around the front and back faces together, less the front face. The
+// outline leaves the front face where its corners run in the direction of the depth.
+const depth = Math.hypot(dx, dy);
+const nx = (R * dy) / depth;
+const ny = (R * dx) / depth;
+const arc = (px: number, py: number) => `A${R} ${R} 0 0 1 ${px} ${py}`;
+const outline =
+  `M${right - R + nx} ${top + R - ny}${arc(right, top + R)}V${bottom - R}${arc(right - R, bottom)}` +
+  `H${front + R}${arc(front + R - nx, bottom - R + ny)}l${-2 * dx} ${-2 * dy}` +
+  `${arc(left, bottom - R - 2 * dy)}V${top + R - 2 * dy}${arc(left + R, top - 2 * dy)}` +
+  `H${right - R - 2 * dx}${arc(right - R + nx - 2 * dx, top + R - ny - 2 * dy)}Z`;
+const face =
+  `M${front + R} ${top}H${right - R}${arc(right, top + R)}V${bottom - R}${arc(right - R, bottom)}` +
+  `H${front + R}${arc(front, bottom - R)}V${top + R}${arc(front + R, top)}Z`;
 const edge = pick(11, 6);
 const tall = bottom - top;
 const streak = (from: number, width: number) =>
   `M${front + 10 + from} ${bottom}l${tall * 0.42} ${-tall}h${width}l${-tall * 0.42} ${tall}z`;
 const screws = [
   [front + edge * 2.3, top + edge * 2.3],
-  [front + edge * 2.3, bottom - edge * 2.3],
-  ...(large ? [[right - edge * 2.3, bottom - edge * 2.3]] : []),
+  ...(large ? [[front + edge * 2.3, bottom - edge * 2.3]] : []),
 ] as [number, number][];
 
 // Inside: the shackle's sockets and steel collars, the barrel, the latch's shaft.
@@ -108,7 +126,7 @@ const decorative = variant === 'mark';
 
 <svg
   class:list={['padlock no', variant, { small }]}
-  viewBox={decorative ? '40 0 1222 376' : `0 0 ${l.width} ${l.height}`}
+  viewBox={decorative ? '40 0 1258 376' : `0 0 ${l.width} ${l.height}`}
   data-padlock={variant}
   role={decorative ? undefined : 'img'}
   aria-label={
@@ -136,7 +154,7 @@ const decorative = variant === 'mark';
     </linearGradient>
   </defs>
 
-  <path class="back fine" d={back}></path>
+  <rect class="back fine" {...plate(0)} x={left} y={top - 2 * dy}></rect>
   {legs.map((leg) => (
     <rect
       class="socket fine"
@@ -149,7 +167,7 @@ const decorative = variant === 'mark';
   {legs.map((leg) => (
     <rect
       class="steel fine"
-      x={exit - pick(10, 5)}
+      x={right - pick(56, 21)}
       y={y + leg.y - rod / 2 - pick(6, 3)}
       width={pick(30, 15)}
       height={rod + pick(12, 6)}
@@ -180,17 +198,13 @@ const decorative = variant === 'mark';
   <path class="steel fine" data-cam d={at.cam}></path>
   <PadlockKey layout={l} at={at} clip={`${id}-inside`} />
 
-  <path class="glass" fill={`url(#${id}-glass)`} d={roof}></path>
   <path class="glass" fill={`url(#${id}-glass)`} d={face}></path>
   <path
     class="glare fine"
     clip-path={`url(#${id}-face)`}
     d={streak(0, tall * 0.13) + streak(tall * 0.2, tall * 0.035)}
   ></path>
-  <path
-    class="bevel fine"
-    d={`M${front + edge} ${top + edge}H${right - edge}V${bottom - edge}H${front + edge}Z`}
-  ></path>
+  <rect class="bevel fine" {...plate(edge)}></rect>
   {screws.map(([cx, cy]) => (
     <g class="fine">
       <circle class="steel" cx={cx} cy={cy} r={pick(6.5, 3.6)} />
@@ -233,20 +247,15 @@ const decorative = variant === 'mark';
     <rect class="flash" {...screen}></rect>
   </g>
 
-  <path class="glass" fill={`url(#${id}-glass)`} d={side}></path>
-  <path
-    class="bevel fine"
-    transform={skew}
-    d={`M${edge * 1.3 - body.depth} ${edge - body.above}H${body.depth - edge * 1.3}V${body.below - edge}H${edge * 1.3 - body.depth}Z`}
-  ></path>
+  <path class="glass" fill={`url(#${id}-glass)`} fill-rule="evenodd" d={outline + face}></path>
   <rect
     class="plate"
     transform={skew}
-    x={-body.depth * 0.52}
+    x={-body.depth * 0.84}
     y={-barrel - pick(6, 3)}
-    width={body.depth * 1.04}
+    width={body.depth * 1.68}
     height={2 * barrel + pick(12, 6)}
-    rx={body.depth / 2}
+    rx={body.depth * 0.84}
   ></rect>
   <path class="keyhole" data-keyhole transform={skew} d={at.keyhole}></path>
   <PadlockKey layout={l} at={at} clip={`${id}-front`} />

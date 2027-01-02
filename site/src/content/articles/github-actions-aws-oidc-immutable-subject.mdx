@@ -55,7 +55,7 @@ The workflow step that logs in to AWS fails with this:
 Error: Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity
 ```
 
-It usually means that the `sub` condition in the role's IAM trust policy does not match the OIDC subject GitHub sent. If the repository is new, the likely reason is that GitHub changed the format of that subject, and many examples still show the old one. If not, a [branch, environment or letter case](#still-not-authorized-check-the-branch-environment-and-case) may not match.
+It usually means that the `sub` condition in the role's IAM trust policy doesn't match the OIDC subject GitHub sent. If the repository is new, the likely reason is that GitHub changed the format of that subject, and many examples still show the old one. If that isn't the cause, check the [branch, environment and letter case](#still-not-authorized-check-the-branch-environment-and-case).
 
 ## Fix the `sub` condition in the trust policy
 
@@ -106,7 +106,7 @@ This is a complete trust policy for deploys from `main`. Replace the account ID 
 }
 ```
 
-Update the role and run the job again. The workflow itself does not change.
+Update the role and run the job again. The workflow itself doesn't change.
 
 ## What GitHub changed: immutable subject claims
 
@@ -117,13 +117,13 @@ So GitHub added the numeric owner and repository IDs, which are never reused. Ac
 - Repositories created after July 15, 2026 use the new format.
 - Older repositories keep the old format until you opt in.
 - Renaming or transferring a repository after that date moves it to the new format too.
-- GitHub Enterprise Server does not have it.
+- GitHub Enterprise Server doesn't have it.
 
 The third point can catch a pipeline that has worked for years: after a rename, the names and the format both change.
 
 ## Find the OIDC subject in CloudTrail
 
-The error in the workflow log does not show the subject. CloudTrail does, for denied calls as well. Run this with the region your workflow uses:
+The error in the workflow log doesn't show the subject. CloudTrail does, for denied calls as well. Run this with the region your workflow uses:
 
 ```bash
 aws cloudtrail lookup-events \
@@ -141,7 +141,7 @@ The last column is the subject, exactly as GitHub sent it. This is one of my own
   mark={['repo:octo-org@123456/octo-repo@456789:pull_request']}
 />
 
-Compare it with the trust policy character by character. New events can take a few minutes to appear. If there is no event at all, check the region first.
+Compare it with the trust policy character by character. New events can take a few minutes to appear. If there's no event at all, check the region first.
 
 ## The same trust policy in Terraform
 
@@ -202,18 +202,18 @@ Upper and lower case count too: `StringEquals` and `StringLike` are both <Extern
 
 ## Move an older repository to immutable subjects
 
-A condition can list several values, and any one of them is enough. That allows a move without a failed deploy:
+A condition can list several values, and any one of them is enough, so you can switch without a failed deploy:
 
 1. Add the new subject to the trust policy next to the old one.
 2. Opt the repository in, in its OIDC settings or through the API.
 3. Run the workflow, and check in CloudTrail that the new subject arrives.
 4. Remove the old subject.
 
-The last step matters. As long as the old subject is there, the role still trusts a name.
+Don't skip step 4. Until the old subject is gone, the role still trusts a name.
 
 ## How I ran into it
 
-I set up the roles for this site in November 2026, with trust policies written the way I knew. The first `terraform plan` in CI was denied. The login action retries by itself, so CloudTrail shows 12 denied calls in 49 seconds, all with a subject my policy did not expect. Pinning the IDs fixed it.
+I set up the roles for this site in November 2026, with trust policies written the way I knew. The first `terraform plan` in CI was denied. The login action retries by itself, so CloudTrail shows 12 denied calls in 49 seconds, all with a subject my policy didn't expect. Pinning the IDs fixed it.
 
 <DeniedCalls />
 
