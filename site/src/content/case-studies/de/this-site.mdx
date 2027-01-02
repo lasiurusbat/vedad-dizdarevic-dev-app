@@ -5,7 +5,7 @@ seo:
   title: 'Privater S3-Bucket hinter Cloudflare Worker, mit Terraform'
   description: 'So läuft dieses Portfolio: ein privater S3-Bucket hinter einem Cloudflare Worker, AWS und Cloudflare in Terraform, GitHub Actions mit OIDC statt Schlüsseln.'
 published: 2026-11-07
-updated: 2027-01-01
+updated: 2027-01-19
 problem: 'Ich habe dieses Portfolio mit den Praktiken gebaut, die ich bei einer Kundenplattform einsetzen würde, im Maßstab eines Portfolios und fast ohne Kosten. Es musste standardmäßig privat sein, aus Code neu aufbaubar, ohne gespeicherte Schlüssel deploybar und offen darüber, was noch fehlt.'
 stack: ['Cloudflare Workers', 'AWS S3', 'Terraform', 'GitHub Actions', 'Astro']
 facts:
@@ -97,6 +97,8 @@ GitHub vergibt inzwischen unveränderliche Subjects (`repo:<owner>@<ownerId>/<re
 
 Terraform verwaltet AWS sowie Zone, DNS und Regeln bei Cloudflare; Wrangler deployt das Worker-Skript und seine Route. Keine Ressource wird von beiden verwaltet.
 
+<ArticleLink slug="terraform-cloudflare-txt-record-quotes" label="Was beim Import der von Hand angelegten DNS-Einträge auffiel" />
+
 **App-Repository.** Jeder Pull Request durchläuft Lint und Formatierung, Typprüfung und Build, die Tests des Workers (in der Workers-Laufzeit) und der Kontaktfunktion, Playwright mit axe in beiden Themes und Sprachen, Lighthouse im Mobilprofil mit Schwellenwerten, die den Build scheitern lassen, Budgets für das Seitengewicht sowie gitleaks. Der Build erzeugt außerdem meinen Lebenslauf in beiden Sprachen mit Typst aus einer YAML-Datei, und eine Prüfung schlägt fehl, wenn eine Telefonnummer oder private E-Mail-Adresse in einem PDF auftaucht. Ein Push auf `main` deployt:
 
 1. Die Kontaktfunktion bekommt ihren neuen Code, noch vor dem Worker, der sie aufruft.
@@ -162,8 +164,8 @@ Der Build scheitert unter diesen Schwellenwerten. Die Lighthouse-Werte stammen a
     },
     {
       area: 'Terraform',
-      problem: 'Jeder Plan zeigte eine Änderung an den TXT-Einträgen',
-      fix: 'Cloudflare liefert TXT-Inhalte in Anführungszeichen zurück; die Einträge deklarieren sie jetzt mit maskierten Anführungszeichen',
+      problem: 'Terraform wollte die importierten TXT-Einträge ändern',
+      fix: 'Das Cloudflare-Dashboard hatte ihre Inhalte in Anführungszeichen gespeichert; die Konfiguration enthält jetzt dieselben, maskiert',
     },
     {
       area: 'Lambda',

@@ -24,7 +24,7 @@ Working log for picking up where the last session stopped. Task-level detail sta
 
 **Next, Claude:**
 
-- VDD-1, Cloudflare TXT records that change on every Terraform plan, due January 19 (started on 2027-01-02; the Cloudflare provider changed how it compares TXT content in 5.30.0, so the cause has to be confirmed first). Then VDD-2 (private S3 behind a Worker, February 2) and VDD-3 (empty Wrangler secret, February 16).
+- VDD-1, Cloudflare TXT records that change on every Terraform plan, due January 19 (drafted on 2027-01-02 as `terraform-cloudflare-txt-record-quotes`; a live test showed that only records made in the dashboard and then imported show the change, and that it does not come back). The infra README still has the old claim. Then VDD-2 (private S3 behind a Worker, February 2) and VDD-3 (empty Wrangler secret, February 16).
 - Checked after the #195 deploy: the live article, its `/de/` menu link, sitemap entry and share image. The drawing, button and phone layout were checked before the merge, not on the live site.
 - Claude's list of 2026-12-28 below is unchanged: the SRE-Project case study once the notes are there, and the Worker key rotation about 2027-01-28.
 
@@ -212,7 +212,7 @@ The five open issues in the app repo are closed; neither repo has an open issue.
 - OIDC subjects are immutable (`repo:<owner>@<ownerId>/<repo>@<repoId>`); trust policies pin numeric IDs. A repo rename or recreate means updating `infra/bootstrap` variables.
 - AWS account `769814228024` is shared with sorted.onl. Everything here is prefixed `vdd-`.
 - Lambda concurrency is not reserved (AWS rejects it on this account).
-- Cloudflare returns TXT content quoted; TXT `content` in Terraform uses escaped quotes.
+- The Cloudflare dashboard saves TXT content in quotes; the API keeps it as sent. TXT `content` in Terraform uses escaped quotes, so imported records show no change (tested on 2027-01-02 with provider 5.30.0).
 - A variable missing in CI (for example `purelymail_ownership_proof`) causes a spurious plan diff, and could cause a destructive apply.
 - The Terraform token cannot manage Cloudflare Web Analytics (403); there is no analytics site now.
 - Worker tests: the edge cache persists across tests within a file, so each test uses its own host. `@cloudflare/vitest-plugin` replaced the deprecated `vitest-pool-workers`; `SELF` is gone.

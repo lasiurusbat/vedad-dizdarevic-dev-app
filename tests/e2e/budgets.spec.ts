@@ -22,6 +22,7 @@ const PAGES = [
   '/projects/sorted/',
   '/de/projects/sorted/',
   '/articles/github-actions-aws-oidc-immutable-subject/',
+  '/articles/terraform-cloudflare-txt-record-quotes/',
   '/projects/rainalert/',
   '/de/projects/rainalert/',
   '/projects/this-site/',

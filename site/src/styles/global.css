@@ -35,6 +35,8 @@
   /* The two results in an article's drawing, on bg: light 6.1 / 5.7, dark 8.1 / 11.1. */
   --denied: light-dark(#b0382b, #f28e7c);
   --allowed: light-dark(#1c7549, #7ed8a6);
+  /* A planned change, as yellow as in Terraform's own output: light 5.9, dark 11.5 on bg. */
+  --planned: light-dark(#855a00, #e8c268);
   /* Card panel (the `card` utility): vertical fade plus faint line art. */
   --card-top: light-dark(#ffffff, #1b1c28);
   --card-bottom: light-dark(#f5f6fa, #10111b);

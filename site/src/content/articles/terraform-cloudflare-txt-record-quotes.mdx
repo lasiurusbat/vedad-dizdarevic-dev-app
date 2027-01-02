@@ -1,0 +1,110 @@
+---
+title: 'Terraform wants to remove the quotes from an imported Cloudflare TXT record'
+summary: 'The Cloudflare dashboard saves TXT content in quotes. Import the record with unquoted content in your configuration, and the plan shows a change although the text is the same.'
+seo:
+  title: 'Terraform: Cloudflare TXT record quotes show a diff'
+  description: 'Terraform plan shows a diff on an imported Cloudflare TXT record? Escape the quotes in cloudflare_dns_record. Why it happens, and what applying the change does.'
+teaser:
+  en: 'The Cloudflare dashboard saves TXT content in quotes. Import such a record into Terraform and the plan can show a change although the text is the same.'
+  de: 'Das Cloudflare-Dashboard speichert TXT-Inhalte in Anführungszeichen. Importiert man so einen Eintrag in Terraform, kann der Plan eine Änderung zeigen, obwohl der Text gleich ist.'
+published: 2027-01-19
+illustration: quotes
+outline:
+  parts:
+    - { text: '"', tooth: true }
+    - { text: 'v=spf1 mx ~all' }
+    - { text: '"', tooth: true }
+  sections:
+    - { id: escape-the-quotes-in-cloudflare_dns_record, label: Escape the quotes, parts: [0, 2] }
+    - {
+        id: why-only-imported-txt-records-show-the-diff,
+        label: Why only imported records,
+        parts: [0, 2],
+      }
+    - { id: is-it-safe-to-apply-the-change, label: Is it safe to apply?, parts: [0, 1, 2] }
+    - { id: if-the-diff-comes-back-after-every-apply, label: If the diff comes back, parts: [1] }
+    - { id: how-i-ran-into-it, label: How I ran into it, parts: [0, 2] }
+---
+
+You import a TXT record that was made in the Cloudflare dashboard, and `terraform plan` wants to change it:
+
+<MarkedCode
+  lines={[
+    '~ resource "cloudflare_dns_record" "spf" {',
+    '    ~ content = "\\"v=spf1 mx ~all\\"" -> "v=spf1 mx ~all"',
+  ]}
+  mark={['\\"']}
+/>
+
+Cloudflare has the quotes stored as part of the content. Your configuration doesn't have them, so Terraform plans to take them out.
+
+## Escape the quotes in `cloudflare_dns_record`
+
+Put the same quotes in your configuration:
+
+```hcl
+resource "cloudflare_dns_record" "spf" {
+  zone_id = var.zone_id
+  name    = "example.com"
+  type    = "TXT"
+  content = "\"v=spf1 mx ~all\""
+  ttl     = 3600
+}
+```
+
+Run the plan again. The `content` line should be gone, and you haven't touched the live record.
+
+It works with variables too. This is how I write my DMARC policy:
+
+```hcl
+content = "\"v=DMARC1; p=${var.dmarc_policy}\""
+```
+
+## Why only imported TXT records show the diff
+
+Cloudflare's <ExternalLink href="https://developers.cloudflare.com/dns/manage-dns-records/reference/dns-record-types/#txt">DNS documentation</ExternalLink> says that it adds double quotes if you save a new TXT record without them. It doesn't say whether that includes records made through the API, which is what Terraform uses. I made one of each to find out, with version 5.30.0 of the Cloudflare provider:
+
+| Made with            | What I entered     | What Cloudflare stored |
+| -------------------- | ------------------ | ---------------------- |
+| Dashboard            | `tftest dashboard` | `"tftest dashboard"`   |
+| Terraform, no quotes | `tftest unquoted`  | `tftest unquoted`      |
+| Terraform, quotes    | `"tftest quoted"`  | `"tftest quoted"`      |
+
+Only the dashboard adds quotes. The two records I created with Terraform had no diff on the next plan. The one from the dashboard had it as soon as I imported it.
+
+## Is it safe to apply the change?
+
+It was in my test. Cloudflare saved the content without quotes, the next plan said `No changes`, and DNS gave the same answer as before:
+
+```text
+$ dig +short TXT _tftest-dashboard.example.com
+"tftest dashboard"
+```
+
+`dig` prints quotes around every TXT string, so its output can't tell you how Cloudflare stores the record. The plan can.
+
+I would still escape the quotes. These are often mail records, and I like an import best when the plan has nothing to change.
+
+## If the diff comes back after every apply
+
+Check how long the record is. A single string in a TXT record can hold 255 bytes, so Cloudflare splits longer quoted content, such as a DKIM key, into several strings:
+
+```text
+"first 255 bytes" "the rest"
+```
+
+Older provider versions compared that with the one long string in your configuration and <ExternalLink href="https://github.com/cloudflare/terraform-provider-cloudflare/issues/6238">showed a diff every time</ExternalLink>. Version 5.30.0, released in December 2026, fixes it. My 300-character test record had no diff there. If your version constraint allows it, this is enough to upgrade:
+
+```bash
+terraform init -upgrade
+```
+
+## How I ran into it
+
+I had set up the mail records for this site by hand in the dashboard. When I imported them in November 2026, Terraform wanted to change SPF, DMARC and the record that proves to my mail provider that I own the domain.
+
+With the quotes escaped, one real difference was left. My configuration had `adkim=r; aspf=r` at the end of the DMARC record and the live one didn't. I would rather see that on its own than in a line where the quotes change too.
+
+Then I wrote down the wrong reason. My notes said that Cloudflare returns all TXT content in quotes and that the diff would show up on every plan. I believed that for two months, until I tested it for this article.
+
+The records are <ExternalLink href="https://github.com/lasiurusbat/vedad-dizdarevic-dev-infra/blob/main/main/cloudflare_dns_email.tf">public on GitHub</ExternalLink>, and [how this site is built](/projects/this-site/#two-repositories-two-pipelines) covers the rest of the Terraform.
