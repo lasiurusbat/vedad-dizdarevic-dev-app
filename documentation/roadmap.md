@@ -105,7 +105,7 @@ At full-time pace, waiting time matters more than effort. Start these early or t
 
 | Horizon | Items |
 |---|---|
-| **Now** | Review Search Console (there are no analytics); read the DMARC reports after the move to `p=reject` (2026-12-28); the compact SRE-Project case study, once the owner's notes and screenshots are there; the first automatic key rotation, about 2027-01-28 |
+| **Now** | Review Search Console (there are no analytics); read the DMARC reports after the move to `p=reject` (2026-12-28); the compact SRE-Project case study, once the owner's notes and screenshots are there; the first automatic key rotation, about 2027-01-28; an article about every two weeks (the first went live on 2027-01-02, the next is due 2027-01-19; topics and dates in Huticket, project `VDD`) |
 | **Next (Weeks 7–10)** | Site skills sourced from `cv/data.yaml`; PR preview deployments. The third case study (this site) and the German case studies are already done |
 | **Later** | Write-ups for new projects as they're built; blog or notes section if there's a steady supply of topics |
 | **In flight: WhoCalledBack** | Teaser page in EN and DE with an `in-progress` stage (#140, 2026-11-11). Updated 2026-11-13 (#146): Phase 1 runs on the Pi as staging, whocalledback.com shows a coming-soon page; "Where it stands" is a status track (#148); CV entry added (#147). In daily use on the Pi (#151); in the Work with me grid with CI/CD and security dots since 2026-11-16 (#152; no cost dot, #154, since Phase 1 is not on AWS). Next: update the status, the track, the CV and the grid's AWS rows when the AWS phase lands; then turn it into a full DevOps-first case study and drop `stage`. Not part of the launch scope |
