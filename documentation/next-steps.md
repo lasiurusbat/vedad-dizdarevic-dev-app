@@ -2,6 +2,27 @@
 
 Working log for picking up where the last session stopped. Task-level detail stays in [implementation-plan.md](implementation-plan.md), the schedule in [roadmap.md](roadmap.md). Overwrite this file at the end of each session.
 
+## 2027-01-02: first article, SEO
+
+**State:** #193, #194 and **#195 (the first article)** are merged and live. This section is on its own branch, `docs-next-steps-2027-01-02`.
+
+**Done:**
+
+- **#193:** the site is rebuilt every New Year, so the footer year stays current.
+- **#194 (SEO):** links between all case studies, real update dates in the sitemap, one URL per page. The owner requested indexing for four pages in Search Console on 2027-01-01.
+- **#195 (articles):** `/articles/github-actions-aws-oidc-immutable-subject/`, in English only, about AWS denying GitHub Actions when the trust policy lacks the owner and repository IDs. Reached from the menu, the home page's Articles section and the "this site" case study. The owner chose the name "Articles" over "Notes".
+- **The article's drawing:** a key and a see-through padlock with a display (`Padlock.astro`, `shape.ts`, `scripts/lock.ts`). It replaced a pin tumbler lock, a key switch and three ideas without a key. The owner's rules for it: the mechanism must be able to work, no springs, denied and allowed clear at a glance, and captions that say what GitHub and AWS do, not what the drawing shows. Before the merge the case became a thin slab with rounded corners, with the shackle's collars inside it; captions keep only the essential fact.
+
+**Next, owner:**
+
+1. Request indexing for the article's URL in Search Console.
+2. The owner's list of 2026-12-28 below, where not done yet.
+
+**Next, Claude:**
+
+- Checked after the #195 deploy: the live article, its `/de/` menu link, sitemap entry and share image. The drawing, button and phone layout were checked before the merge, not on the live site.
+- Claude's list of 2026-12-28 below is unchanged: the SRE-Project case study once the notes are there, and the Worker key rotation about 2027-01-28.
+
 ## 2026-12-28: after launch: DMARC, CV and LinkedIn
 
 **State:** the site launched on 2026-11-13. Everything up to #185 and infra #26 is merged; #186 (CV) and the PR that wrote this section were open.
