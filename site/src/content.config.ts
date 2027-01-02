@@ -115,7 +115,7 @@ const articles = defineCollection({
     published: z.coerce.date(),
     updated: z.coerce.date().optional(),
     /** The drawing of the thing the article is about: header, home page and case study panel. */
-    illustration: z.enum(['key']).optional(),
+    illustration: z.enum(['key', 'quotes']).optional(),
     /**
      * The rail beside the text on wide screens: that thing split into parts, and for every h2, in
      * order, its anchor, a short label and the indexes of the parts it is about.

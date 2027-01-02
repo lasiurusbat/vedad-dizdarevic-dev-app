@@ -1,0 +1,246 @@
+---
+/**
+ * Two lines of metal type in a printer's frame: the record as Cloudflare stores it, and the same
+ * record in the Terraform configuration. Screws push a bar against each end of the lines. The frame
+ * is locked only when both lines are equally long: with two extra quotes in one line, the bars stop
+ * at those and the other line stays loose. scripts/quote-form.ts moves it.
+ *
+ * Decorative: the page says the result in words. `mark` is the short line for links to the article.
+ */
+import { LIFT, UNIT } from './quote-state';
+
+interface Props {
+  mark?: boolean;
+}
+
+const { mark = false } = Astro.props;
+const letters = [...(mark ? 'v=spf1' : 'v=spf1 mx ~all')];
+
+const SIDE = 146;
+const HEIGHT = 66;
+/** The frame's upper and lower sides are wide enough to name the line next to them. */
+const RAIL = 34;
+const TOP = 8 + RAIL + 12;
+const BOTTOM = TOP + HEIGHT + 6;
+const END = BOTTOM + HEIGHT;
+const MIDDLE = (TOP + END) / 2;
+const bottom = END + 12 + RAIL;
+const names = mark
+  ? ['Cloudflare', 'Terraform']
+  : ['Record in Cloudflare', 'Local Terraform configuration'];
+const inner = (letters.length + 2) * UNIT;
+const width = inner + 2 * SIDE;
+const rows = [
+  { row: 'stored', y: TOP },
+  { row: 'config', y: BOTTOM },
+] as const;
+const ends = [SIDE, SIDE + inner - UNIT];
+const clip = `quote-wheel-${mark ? 'mark' : 'full'}`;
+---
+
+<svg viewBox={`0 0 ${width} ${bottom + 8}`} aria-hidden="true" class="uneven" data-quote-form>
+  <defs>
+    <clipPath id={clip}>
+      <rect x="22" y={MIDDLE - 29} width="20" height="58" rx="4"></rect>
+    </clipPath>
+  </defs>
+
+  <rect class="strip" x="108" y={TOP - 9} width={width - 216} height="6" rx="1"></rect>
+  <rect class="strip" x="108" y={END + 3} width={width - 216} height="6" rx="1"></rect>
+  <rect
+    class="strip"
+    x={SIDE + UNIT}
+    y={TOP + HEIGHT + 1.5}
+    width={inner - 2 * UNIT}
+    height="3"
+  ></rect>
+
+  {[false, true].map((right) => (
+    <g transform={right ? `translate(${width}) scale(-1 1)` : undefined}>
+      <g data-bar>
+        <rect class="rod" x="40" y={MIDDLE - 7} width="92" height="14" />
+        <path
+          class="thread"
+          d={Array.from({ length: 13 }, (_, i) => `M${45 + i * 6.5} ${MIDDLE + 7}l4-14`).join('')}
+        />
+        <rect class="wheel" x="22" y={MIDDLE - 29} width="20" height="58" rx="4" />
+        <g clip-path={`url(#${clip})`}>
+          <path
+            class="thread"
+            data-knurl
+            d={Array.from({ length: 12 }, (_, i) => `M22 ${MIDDLE - 33 + i * 6}h20`).join('')}
+          />
+        </g>
+        <rect class="bar" x={SIDE - 16} y={TOP} width="15" height={END - TOP} rx="2" />
+      </g>
+    </g>
+  ))}
+
+  {/* Over the screws, which go through its sides. */}
+  <path
+    class="frame"
+    fill-rule="evenodd"
+    d={`M98 8H${width - 98}a8 8 0 0 1 8 8V${bottom - 8}a8 8 0 0 1-8 8H98a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8ZM107 ${TOP - 12}a3 3 0 0 0-3 3V${END + 9}a3 3 0 0 0 3 3H${width - 107}a3 3 0 0 0 3-3V${TOP - 9}a3 3 0 0 0-3-3Z`}
+  ></path>
+  <text class="name" x={SIDE} y={8 + RAIL / 2} dy="0.36em">
+    {names[0]}
+  </text>
+  <text class="name" x={SIDE} y={bottom - RAIL / 2} dy="0.36em">
+    {names[1]}
+  </text>
+
+  {ends.map((x) => (
+    <rect
+      class="gap"
+      data-gap
+      x={x + 3}
+      y={BOTTOM + 3}
+      width={UNIT - 6}
+      height={HEIGHT - 6}
+      rx="3"
+    />
+  ))}
+
+  {rows.map(({ row, y }) => (
+    <>
+      {letters.map((letter, i) => (
+        <g transform={`translate(${SIDE + (i + 1) * UNIT} ${y})`}>
+          <rect class="sort" x="1" y="0.75" width={UNIT - 2} height={HEIGHT - 1.5} rx="3" />
+          <path
+            class="bevel"
+            d={`M5 ${HEIGHT - 11}V5H${UNIT - 5}V${HEIGHT - 11}ZM5 ${HEIGHT - 6}H${UNIT - 5}`}
+          />
+          <text x={UNIT / 2} y="43">
+            {letter}
+          </text>
+        </g>
+      ))}
+      <g
+        data-quotes={row}
+        opacity={row === 'stored' ? 1 : 0}
+        transform={`translate(0 ${row === 'stored' ? 0 : -LIFT})`}
+      >
+        {ends.map((x) => (
+          <g class="quote" transform={`translate(${x} ${y})`}>
+            <rect class="sort" x="1" y="0.75" width={UNIT - 2} height={HEIGHT - 1.5} rx="3" />
+            <path
+              class="bevel"
+              d={`M5 ${HEIGHT - 11}V5H${UNIT - 5}V${HEIGHT - 11}ZM5 ${HEIGHT - 6}H${UNIT - 5}`}
+            />
+            <text x={UNIT / 2} y="43">
+              "
+            </text>
+          </g>
+        ))}
+      </g>
+    </>
+  ))}
+</svg>
+
+<script>
+  import { initQuoteForms } from '../../scripts/quote-form';
+
+  initQuoteForms();
+</script>
+
+<style>
+  svg {
+    --tone: var(--border-strong);
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .uneven {
+    --tone: var(--planned);
+  }
+
+  .even {
+    --tone: var(--allowed);
+  }
+
+  .frame,
+  .wheel,
+  .rod {
+    fill: color-mix(in srgb, var(--border-strong) 20%, var(--bg));
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+  }
+
+  .strip {
+    fill: color-mix(in srgb, var(--border-strong) 45%, var(--bg));
+  }
+
+  .thread {
+    fill: none;
+    stroke: var(--border-strong);
+  }
+
+  .bar {
+    fill: color-mix(in srgb, var(--tone) 38%, var(--bg));
+    stroke: var(--tone);
+    stroke-width: 1.5;
+    transition:
+      fill 0.25s,
+      stroke 0.25s;
+  }
+
+  .sort {
+    fill: color-mix(in srgb, var(--accent) 16%, var(--bg));
+    stroke: color-mix(in srgb, var(--accent) 70%, var(--bg));
+    stroke-width: 1.5;
+  }
+
+  .bevel {
+    fill: color-mix(in srgb, var(--accent) 7%, var(--bg));
+    stroke: color-mix(in srgb, var(--accent) 35%, var(--bg));
+  }
+
+  text {
+    fill: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 38px;
+    font-weight: 500;
+    text-anchor: middle;
+  }
+
+  .name {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    text-anchor: start;
+  }
+
+  /* Still readable when the drawing is only as wide as a phone. */
+  @media (max-width: 43.99rem) {
+    .name {
+      font-size: 29px;
+    }
+  }
+
+  .quote .sort {
+    fill: color-mix(in srgb, var(--tone) 34%, var(--bg));
+    stroke: var(--tone);
+  }
+
+  .quote .bevel {
+    fill: color-mix(in srgb, var(--tone) 16%, var(--bg));
+    stroke: color-mix(in srgb, var(--tone) 50%, var(--bg));
+  }
+
+  .quote text {
+    fill: var(--tone);
+  }
+
+  .gap {
+    fill: none;
+    stroke: var(--planned);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      transition: none;
+    }
+  }
+</style>

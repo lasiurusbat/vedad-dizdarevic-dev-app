@@ -1,0 +1,30 @@
+---
+/** The dotted full-width band behind an article's header drawing. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+---
+
+<div class="band" {...Astro.props}>
+  <div class="glow">
+    <div class="max-w-page px-gutter mx-auto pt-6 pb-5">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .band {
+    border-block: 1px solid var(--border);
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--border-strong) 32%, transparent) 1px,
+        transparent 1.4px
+      )
+      0 0 / 18px 18px;
+  }
+
+  .glow {
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, var(--bg) 35%, transparent);
+  }
+</style>

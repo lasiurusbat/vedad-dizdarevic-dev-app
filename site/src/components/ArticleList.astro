@@ -3,6 +3,7 @@
 import { type Locale, useTranslations } from '../i18n';
 import { articlePath, getArticles } from '../lib/articles';
 import KeyMark from './articles/KeyMark.astro';
+import QuoteForm from './articles/QuoteForm.astro';
 
 interface Props {
   locale: Locale;
@@ -34,6 +35,7 @@ const date = new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-US', {
           </span>
         </div>
         {data.illustration === 'key' && <KeyMark />}
+        {data.illustration === 'quotes' && <QuoteForm mark />}
       </a>
     </li>
   ))}

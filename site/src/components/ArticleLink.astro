@@ -6,6 +6,7 @@
 import { getLocale, useTranslations } from '../i18n';
 import { articlePath, getArticles } from '../lib/articles';
 import KeyMark from './articles/KeyMark.astro';
+import QuoteForm from './articles/QuoteForm.astro';
 
 interface Props {
   slug: string;
@@ -22,6 +23,7 @@ if (!article) throw new Error(`ArticleLink: no article "${slug}"`);
 
 <a href={articlePath(slug)} class:list={['not-prose panel', { art: article.data.illustration }]}>
   {article.data.illustration === 'key' && <KeyMark small />}
+  {article.data.illustration === 'quotes' && <QuoteForm mark />}
   <span>
     <span class="text-muted block text-sm">
       {label}

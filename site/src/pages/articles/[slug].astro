@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import ArticleRail from '../../components/articles/ArticleRail.astro';
 import DeniedCalls from '../../components/articles/DeniedCalls.astro';
 import MarkedCode from '../../components/articles/MarkedCode.astro';
+import QuoteDemo from '../../components/articles/QuoteDemo.astro';
 import SubjectEndings from '../../components/articles/SubjectEndings.astro';
 import SubjectKey from '../../components/articles/SubjectKey.astro';
 import ExternalLink from '../../components/ExternalLink.astro';
@@ -65,6 +66,11 @@ const components = { DeniedCalls, ExternalLink, MarkedCode, SubjectEndings };
     {illustration === 'key' && (
       <div class="mt-8">
         <SubjectKey />
+      </div>
+    )}
+    {illustration === 'quotes' && (
+      <div class="mt-8">
+        <QuoteDemo />
       </div>
     )}
     <div class:list={['max-w-page px-gutter mx-auto py-12 lg:py-16', outline && 'with-rail']}>

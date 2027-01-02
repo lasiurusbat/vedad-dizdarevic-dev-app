@@ -170,3 +170,53 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('main button:visible')).toHaveCount(0);
   });
 });
+
+const TXT = '/articles/terraform-cloudflare-txt-record-quotes/';
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`both ways to end the TXT diff leave two equal lines (motion: ${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto(TXT);
+    const root = page.locator('[data-quote-demo]');
+    const svg = root.locator('[data-quote-form]');
+    const quotes = (row: string) => svg.locator(`[data-quotes="${row}"]`);
+    for (const [button, verdict, stored, config] of [
+      ['Quotes escaped', 'No changes', /^1/, /^1/],
+      ['Change applied', 'No changes', /^0/, /^0/],
+      ['As imported', '1 to change', /^1/, /^0/],
+    ] as const) {
+      await root.getByRole('button', { name: button }).click();
+      await expect(svg).toHaveClass(verdict === 'No changes' ? /\beven\b/ : /\buneven\b/);
+      await expect(root.locator('.verdict:visible')).toHaveText(verdict);
+      await expect(quotes('stored')).toHaveAttribute('opacity', stored);
+      await expect(quotes('config')).toHaveAttribute('opacity', config);
+    }
+    await expect(page.locator('main [style]')).toHaveCount(0);
+  });
+}
+
+test.describe('the TXT article without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows the imported record and no dead button', async ({ page }) => {
+    await page.goto(TXT);
+    await expect(page.locator('.verdict:visible')).toHaveText('1 to change');
+    await expect(page.locator('main button:visible')).toHaveCount(0);
+  });
+});
+
+test('the lines of type on the home page become equal only for someone pointing at the link', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const link = page.locator(`#articles a[href="${TXT}"]`);
+  const mark = link.locator('svg');
+  await link.scrollIntoViewIfNeeded();
+  await expect(mark).toHaveClass(/\buneven\b/);
+  await link.hover();
+  await expect(mark).toHaveClass(/\beven\b/);
+  await page.mouse.move(0, 0);
+  await expect(mark).toHaveClass(/\buneven\b/);
+});

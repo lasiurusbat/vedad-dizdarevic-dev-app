@@ -6,67 +6,50 @@
  *
  * Two drawings, because the subject is too long for a phone in the wide one.
  */
+import ArtBand from './ArtBand.astro';
 import LockScript from './LockScript.astro';
 import Padlock from './Padlock.astro';
 ---
 
-<div class="fit" data-subject-key>
-  <div class="glow">
-    <div class="max-w-page px-gutter mx-auto pt-6 pb-5">
-      <div class="on-wide">
-        <Padlock variant="wide" />
+<ArtBand data-subject-key>
+  <div class="on-wide">
+    <Padlock variant="wide" />
+  </div>
+  <div class="on-narrow">
+    <Padlock variant="narrow" />
+  </div>
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-4">
+    <div class="status" aria-live="polite" data-status>
+      <div data-say="denied">
+        <p class="verdict denied">Denied</p>
+        <p>
+          GitHub’s token names the repository with its IDs. The trust policy expects the names
+          alone, so AWS STS refuses the login.
+        </p>
       </div>
-      <div class="on-narrow">
-        <Padlock variant="narrow" />
+      <div data-say="checking" hidden>
+        <p class="verdict">Checking</p>
+        <p>AWS STS compares the subject in GitHub’s token with the trust policy.</p>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-4">
-        <div class="status" aria-live="polite" data-status>
-          <div data-say="denied">
-            <p class="verdict denied">Denied</p>
-            <p>
-              GitHub’s token names the repository with its IDs. The trust policy expects the names
-              alone, so AWS STS refuses the login.
-            </p>
-          </div>
-          <div data-say="checking" hidden>
-            <p class="verdict">Checking</p>
-            <p>AWS STS compares the subject in GitHub’s token with the trust policy.</p>
-          </div>
-          <div data-say="allowed" hidden>
-            <p class="verdict allowed">Allowed</p>
-            <p>
-              The subject in GitHub’s token matches the trust policy, so AWS STS gives the workflow
-              temporary credentials for the role.
-            </p>
-          </div>
-        </div>
-        <button type="button" class="toggle" data-toggle hidden>
-          <span data-say="denied">Add the IDs to the policy</span>
-          <span data-say="allowed" hidden>
-            Show the old policy
-          </span>
-        </button>
+      <div data-say="allowed" hidden>
+        <p class="verdict allowed">Allowed</p>
+        <p>
+          The subject in GitHub’s token matches the trust policy, so AWS STS gives the workflow
+          temporary credentials for the role.
+        </p>
       </div>
     </div>
+    <button type="button" class="toggle" data-toggle hidden>
+      <span data-say="denied">Add the IDs to the policy</span>
+      <span data-say="allowed" hidden>
+        Show the old policy
+      </span>
+    </button>
   </div>
-</div>
+</ArtBand>
 <LockScript />
 
 <style>
-  .fit {
-    border-block: 1px solid var(--border);
-    background: radial-gradient(
-        circle,
-        color-mix(in srgb, var(--border-strong) 32%, transparent) 1px,
-        transparent 1.4px
-      )
-      0 0 / 18px 18px;
-  }
-
-  .glow {
-    background: radial-gradient(ellipse 70% 70% at 50% 50%, var(--bg) 35%, transparent);
-  }
-
   .on-wide {
     display: none;
   }

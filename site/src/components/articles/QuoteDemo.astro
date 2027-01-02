@@ -1,0 +1,127 @@
+---
+/**
+ * Header illustration of the TXT record article (`illustration: 'quotes'`): the record as imported,
+ * and the two ways to end the diff, with what Terraform plans in each case. Without JavaScript it
+ * shows the imported record and the buttons stay hidden.
+ */
+import ArtBand from './ArtBand.astro';
+import QuoteForm from './QuoteForm.astro';
+
+const states = [
+  { name: 'imported', label: 'As imported' },
+  { name: 'escaped', label: 'Quotes escaped' },
+  { name: 'applied', label: 'Change applied' },
+];
+---
+
+<ArtBand data-quote-demo>
+  <div class="drawing">
+    <QuoteForm />
+  </div>
+  <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 pt-5">
+    <div class="status" aria-live="polite">
+      <div data-say="imported">
+        <p class="verdict planned">1 to change</p>
+        <p>
+          Cloudflare stores the record with quotes and the configuration has none, so Terraform
+          plans to remove them.
+        </p>
+      </div>
+      <div data-say="escaped" hidden>
+        <p class="verdict same">No changes</p>
+        <p>The configuration has the same quotes as the record. Nothing needs to be applied.</p>
+      </div>
+      <div data-say="applied" hidden>
+        <p class="verdict same">No changes</p>
+        <p>Terraform has removed the quotes from the record. DNS still gives the same answer.</p>
+      </div>
+    </div>
+    <div class="controls" role="group" aria-label="State of the record" data-controls hidden>
+      {states.map(({ name, label }, i) => (
+        <button type="button" data-show={name} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+</ArtBand>
+
+<style>
+  .drawing {
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+
+  /* A phone needs the whole screen width for 16 pieces of type. */
+  @media (max-width: 43.99rem) {
+    .drawing {
+      margin-inline: calc(-1 * var(--spacing-gutter));
+    }
+  }
+
+  /* Room for the longest text, so the page below does not move when the state changes. */
+  .status {
+    max-width: 34rem;
+    min-height: calc(3lh + 2.75rem);
+  }
+
+  .verdict {
+    margin-bottom: 0.25rem;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .planned {
+    color: var(--planned);
+  }
+
+  .same {
+    color: var(--allowed);
+  }
+
+  .controls {
+    display: flex;
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  button {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: calc(var(--radius-md) - 1px);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--fg);
+  }
+
+  button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--accent) 26%, var(--bg));
+    box-shadow: 0 0 0 1px var(--accent);
+    color: var(--fg);
+  }
+
+  @media (min-width: 44rem) {
+    .controls {
+      width: auto;
+    }
+
+    button {
+      padding-inline: 1rem;
+    }
+  }
+</style>
