@@ -99,4 +99,36 @@ const caseStudies = defineCollection({
   }),
 });
 
-export const collections = { caseStudies };
+/**
+ * Articles: each solves one problem, for people who search for it. English only.
+ *   src/content/articles/<slug>.mdx   ->  /articles/<slug>/
+ */
+const articles = defineCollection({
+  loader: glob({ pattern: '[^_]*.mdx', base: './src/content/articles' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string().max(240),
+    /** For search results: lead with the error or question people type. */
+    seo: z.object({ title: z.string().max(60), description: z.string().min(70).max(160) }),
+    /** Under the title on the home page, in both languages. */
+    teaser: z.object({ en: z.string().max(200), de: z.string().max(200) }),
+    published: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    /** The drawing of the thing the article is about: header, home page and case study panel. */
+    illustration: z.enum(['key']).optional(),
+    /**
+     * The rail beside the text on wide screens: that thing split into parts, and for every h2, in
+     * order, its anchor, a short label and the indexes of the parts it is about.
+     */
+    outline: z
+      .object({
+        parts: z.array(z.object({ text: z.string(), tooth: z.boolean().default(false) })),
+        sections: z.array(
+          z.object({ id: z.string(), label: z.string(), parts: z.array(z.number()).min(1) }),
+        ),
+      })
+      .optional(),
+  }),
+});
+
+export const collections = { caseStudies, articles };

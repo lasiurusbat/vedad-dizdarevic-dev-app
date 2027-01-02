@@ -20,6 +20,7 @@ export const de: Messages = {
   menu: 'Menü',
   language: 'Sprache',
   navWork: 'Projekte',
+  navArticles: 'Artikel',
   navSkills: 'Kenntnisse',
   navAbout: 'Über mich',
   navHire: 'Zusammenarbeit',
@@ -29,6 +30,8 @@ export const de: Messages = {
   linkedin: 'LinkedIn',
 
   workTitle: 'Ausgewählte Projekte',
+  articlesTitle: 'Artikel',
+  inEnglish: 'auf Englisch',
   skillsTitle: 'Kenntnisse',
   aboutTitle: 'Über mich',
   aboutLead:

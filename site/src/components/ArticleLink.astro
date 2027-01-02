@@ -1,0 +1,61 @@
+---
+/**
+ * A panel in a case study that links to the article about the problem just described. Articles are
+ * in English only, so the German page says so.
+ */
+import { getLocale, useTranslations } from '../i18n';
+import { articlePath, getArticles } from '../lib/articles';
+import KeyMark from './articles/KeyMark.astro';
+
+interface Props {
+  slug: string;
+  /** Why to read it, in the page's language. */
+  label: string;
+}
+
+const { slug, label } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const article = (await getArticles()).find((a) => a.id === slug);
+if (!article) throw new Error(`ArticleLink: no article "${slug}"`);
+---
+
+<a href={articlePath(slug)} class:list={['not-prose panel', { art: article.data.illustration }]}>
+  {article.data.illustration === 'key' && <KeyMark small />}
+  <span>
+    <span class="text-muted block text-sm">
+      {label}
+      {locale !== 'en' && ` (${t.inEnglish})`}
+    </span>
+    <span class="title font-display text-lg" lang="en">
+      {article.data.title}
+    </span>
+  </span>
+</a>
+
+<style>
+  .panel {
+    display: grid;
+    align-items: center;
+    gap: 1.25rem;
+    margin-block: 1.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .art {
+    grid-template-columns: minmax(4.5rem, 7.5rem) minmax(0, 1fr);
+  }
+
+  .title {
+    display: block;
+    margin-top: 0.15rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

@@ -20,8 +20,8 @@ interface Props {
   alternates?: Partial<Record<Locale, string>>;
   /** Structured data for search engines, written as a JSON-LD data block. */
   jsonLd?: object;
-  /** The case study's slug: picks its share image and marks the page as an article. */
-  caseStudy?: string;
+  /** A case study's or article's slug: picks its share image and marks the page as an article. */
+  article?: string;
   /** Keep this page out of search results. */
   noindex?: boolean;
 }
@@ -33,7 +33,7 @@ const {
   translated = true,
   alternates,
   jsonLd,
-  caseStudy,
+  article,
   noindex,
 } = Astro.props;
 const t = useTranslations(locale);
@@ -61,7 +61,7 @@ const jsonLdText = jsonLd && JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
     {noindex && <meta name="robots" content="noindex" />}
     {translated && <link rel="canonical" href={canonical} />}
     <meta property="og:site_name" content={OWNER} />
-    <meta property="og:type" content={caseStudy ? 'article' : 'website'} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={pageDescription} />
     {translated && <meta property="og:url" content={canonical} />}
@@ -70,7 +70,7 @@ const jsonLdText = jsonLd && JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
       hreflangLocales
         .filter((l) => l !== locale)
         .map((l) => <meta property="og:locale:alternate" content={OG_LOCALES[l]} />)}
-    <meta property="og:image" content={new URL(ogImagePath(locale, caseStudy), Astro.site)} />
+    <meta property="og:image" content={new URL(ogImagePath(locale, article), Astro.site)} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

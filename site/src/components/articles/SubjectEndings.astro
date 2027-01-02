@@ -1,0 +1,101 @@
+---
+/**
+ * How the OIDC subject ends, by what started the job. A table without JavaScript; with it, buttons
+ * that show the whole subject for the chosen job.
+ */
+const jobs = [
+  { job: 'Push to main', ending: ':ref:refs/heads/main' },
+  { job: 'Pull request', ending: ':pull_request' },
+  { job: 'Job with an environment', ending: ':environment:production' },
+];
+---
+
+<figure class="not-prose my-8" data-endings>
+  <table data-table>
+    <thead>
+      <tr>
+        <th scope="col">The job</th>
+        <th scope="col">The subject ends with</th>
+      </tr>
+    </thead>
+    <tbody>
+      {jobs.map(({ job, ending }) => (
+        <tr>
+          <td>{job}</td>
+          <td>
+            <code>{ending}</code>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <div data-picker hidden>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="What started the job">
+      {jobs.map(({ job, ending }, i) => (
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-ending={ending}>
+          {job}
+        </button>
+      ))}
+    </div>
+    <p class="subject" aria-live="polite">
+      <code>
+        {'repo:octo-org@123456/octo-repo@456789'}
+        <mark data-shown>{jobs[0]!.ending}</mark>
+      </code>
+    </p>
+  </div>
+</figure>
+
+<script>
+  import { initEndings } from '../../scripts/subject-endings';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-endings]')) initEndings(root);
+</script>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding-inline: 0.95rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+  }
+
+  /* Room for two lines, so a longer ending does not move the text below. */
+  .subject {
+    min-height: 3.4em;
+    margin-top: 1rem;
+    color: var(--muted);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  mark {
+    padding: 0.15em 0.25em;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+    color: var(--fg);
+  }
+</style>

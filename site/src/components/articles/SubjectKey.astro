@@ -1,0 +1,136 @@
+---
+/**
+ * Header illustration of the OIDC article (`illustration: 'key'`): the padlock of Padlock.astro with
+ * the result below it, said in terms of GitHub and AWS, not of the drawing. The button adds the IDs
+ * to the policy. Without JavaScript it stays denied and the button stays hidden.
+ *
+ * Two drawings, because the subject is too long for a phone in the wide one.
+ */
+import LockScript from './LockScript.astro';
+import Padlock from './Padlock.astro';
+---
+
+<div class="fit" data-subject-key>
+  <div class="glow">
+    <div class="max-w-page px-gutter mx-auto pt-6 pb-5">
+      <div class="on-wide">
+        <Padlock variant="wide" />
+      </div>
+      <div class="on-narrow">
+        <Padlock variant="narrow" />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-4">
+        <div class="status" aria-live="polite" data-status>
+          <div data-say="denied">
+            <p class="verdict denied">Denied</p>
+            <p>
+              GitHub’s token names the repository with its IDs. The trust policy expects the names
+              alone, so AWS STS refuses the login.
+            </p>
+          </div>
+          <div data-say="checking" hidden>
+            <p class="verdict">Checking</p>
+            <p>AWS STS compares the subject in GitHub’s token with the trust policy.</p>
+          </div>
+          <div data-say="allowed" hidden>
+            <p class="verdict allowed">Allowed</p>
+            <p>
+              The subject in GitHub’s token matches the trust policy, so AWS STS gives the workflow
+              temporary credentials for the role.
+            </p>
+          </div>
+        </div>
+        <button type="button" class="toggle" data-toggle hidden>
+          <span data-say="denied">Add the IDs to the policy</span>
+          <span data-say="allowed" hidden>
+            Show the old policy
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<LockScript />
+
+<style>
+  .fit {
+    border-block: 1px solid var(--border);
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--border-strong) 32%, transparent) 1px,
+        transparent 1.4px
+      )
+      0 0 / 18px 18px;
+  }
+
+  .glow {
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, var(--bg) 35%, transparent);
+  }
+
+  .on-wide {
+    display: none;
+  }
+
+  .on-narrow {
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 44rem) {
+    .on-wide {
+      display: block;
+    }
+
+    .on-narrow {
+      display: none;
+    }
+  }
+
+  /* Room for the longer text, so the page below does not move when the result changes. */
+  .status {
+    max-width: 38rem;
+    min-height: calc(4lh + 2.75rem);
+  }
+
+  @media (min-width: 24rem) {
+    .status {
+      min-height: calc(3lh + 2.75rem);
+    }
+  }
+
+  @media (min-width: 44rem) {
+    .status {
+      min-height: calc(2lh + 3rem);
+    }
+  }
+
+  .verdict {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+  }
+
+  .verdict.denied {
+    color: var(--denied);
+  }
+
+  .verdict.allowed {
+    color: var(--allowed);
+  }
+
+  .toggle {
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: linear-gradient(
+      color-mix(in srgb, var(--accent) 34%, var(--bg)),
+      color-mix(in srgb, var(--accent) 20%, var(--bg))
+    );
+    font-weight: 500;
+    cursor: pointer;
+  }
+</style>

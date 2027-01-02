@@ -1,0 +1,224 @@
+---
+title: 'GitHub Actions can’t assume your AWS role? Check the OIDC subject'
+summary: 'Repositories created after July 15, 2026 send a different OIDC subject, with numeric IDs in it. A trust policy written the old way denies them, and the error does not say why.'
+seo:
+  title: 'GitHub Actions: AssumeRoleWithWebIdentity not authorized'
+  description: 'Fix “Not authorized to perform sts:AssumeRoleWithWebIdentity”: compare the OIDC subject GitHub sends with your IAM trust policy. With JSON and Terraform.'
+teaser:
+  en: 'Repositories created after July 15, 2026 send a different OIDC subject, with numeric IDs in it. A trust policy written the old way denies them.'
+  de: 'Repositories, die nach dem 15. Juli 2026 angelegt wurden, senden ein anderes OIDC-Subject mit numerischen IDs. Eine Trust-Policy nach altem Muster lehnt sie ab.'
+published: 2027-01-02
+illustration: key
+outline:
+  parts:
+    - text: 'repo:octo-org'
+    - text: '@123456'
+      tooth: true
+    - text: '/octo-repo'
+    - text: '@456789'
+      tooth: true
+    - text: ':ref:refs/…/main'
+  sections:
+    - { id: fix-the-sub-condition-in-the-trust-policy, label: Fix the policy, parts: [1, 3] }
+    - {
+        id: what-github-changed-immutable-subject-claims,
+        label: What GitHub changed,
+        parts: [0, 1, 2, 3],
+      }
+    - {
+        id: find-the-oidc-subject-in-cloudtrail,
+        label: Find it in CloudTrail,
+        parts: [0, 1, 2, 3, 4],
+      }
+    - { id: the-same-trust-policy-in-terraform, label: The policy in Terraform, parts: [1, 3] }
+    - {
+        id: dont-fix-it-with-a-wildcard-in-the-repository-name,
+        label: Don’t use a wildcard,
+        parts: [0, 2],
+      }
+    - {
+        id: still-not-authorized-check-the-branch-environment-and-case,
+        label: Still not authorized?,
+        parts: [4],
+      }
+    - {
+        id: move-an-older-repository-to-immutable-subjects,
+        label: Move an older repository,
+        parts: [0, 1, 2, 3],
+      }
+    - { id: how-i-ran-into-it, label: How I ran into it, parts: [1, 3] }
+---
+
+The workflow step that logs in to AWS fails with this:
+
+```text
+Error: Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity
+```
+
+It usually means that the `sub` condition in the role's IAM trust policy doesn't match the OIDC subject GitHub sent. If the repository is new, the likely reason is that GitHub changed the format of that subject, and many examples still show the old one. If that isn't the cause, check the [branch, environment and letter case](#still-not-authorized-check-the-branch-environment-and-case).
+
+## Fix the `sub` condition in the trust policy
+
+Ask GitHub which prefix your repository uses:
+
+```bash
+gh api repos/OWNER/REPO/actions/oidc/customization/sub
+```
+
+```json
+{
+  "use_default": true,
+  "use_immutable_subject": true,
+  "sub_claim_prefix": "repo:octo-org@123456/octo-repo@456789"
+}
+```
+
+If `use_immutable_subject` is `true`, the trust policy has to contain that prefix, IDs included:
+
+<MarkedCode
+  lines={[
+    { old: 'repo:octo-org/octo-repo:ref:refs/heads/main' },
+    'repo:octo-org@123456/octo-repo@456789:ref:refs/heads/main',
+  ]}
+  mark={['@123456', '@456789']}
+/>
+
+This is a complete trust policy for deploys from `main`. Replace the account ID and the subject:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:octo-org@123456/octo-repo@456789:ref:refs/heads/main"
+        }
+      }
+    }
+  ]
+}
+```
+
+Update the role and run the job again. The workflow itself doesn't change.
+
+## What GitHub changed: immutable subject claims
+
+The old subject was made of names only. If an owner gave up a name and someone else registered it, the new owner could create a repository that produced the same subject, and a role trusting it would let them in.
+
+So GitHub added the numeric owner and repository IDs, which are never reused. According to <ExternalLink href="https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims">GitHub's OIDC reference</ExternalLink>:
+
+- Repositories created after July 15, 2026 use the new format.
+- Older repositories keep the old format until you opt in.
+- Renaming or transferring a repository after that date moves it to the new format too.
+- GitHub Enterprise Server doesn't have it.
+
+The third point can catch a pipeline that has worked for years: after a rename, the names and the format both change.
+
+## Find the OIDC subject in CloudTrail
+
+The error in the workflow log doesn't show the subject. CloudTrail does, for denied calls as well. Run this with the region your workflow uses:
+
+```bash
+aws cloudtrail lookup-events \
+  --region eu-central-1 \
+  --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRoleWithWebIdentity \
+  --max-results 20 \
+  --query 'Events[].CloudTrailEvent' --output json |
+  jq -r '.[] | fromjson | [.eventTime, .errorCode // "OK", .userIdentity.userName] | @tsv'
+```
+
+The last column is the subject, exactly as GitHub sent it. This is one of my own denied calls, with the names and IDs replaced:
+
+<MarkedCode
+  lines={['2026-11-02T21:14:27Z  AccessDenied  repo:octo-org@123456/octo-repo@456789:pull_request']}
+  mark={['repo:octo-org@123456/octo-repo@456789:pull_request']}
+/>
+
+Compare it with the trust policy character by character. New events can take a few minutes to appear. If there's no event at all, check the region first.
+
+## The same trust policy in Terraform
+
+I keep the IDs in variables and build the prefix once:
+
+```hcl
+locals {
+  app_sub = "repo:${var.github_org}@${var.github_owner_id}/${var.app_repo}@${var.app_repo_id}"
+}
+
+data "aws_iam_policy_document" "trust_app_deploy" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["${local.app_sub}:ref:refs/heads/main"]
+    }
+  }
+}
+```
+
+Both IDs come from the GitHub API:
+
+```bash
+gh api repos/OWNER/REPO --jq '{owner_id: .owner.id, repo_id: .id}'
+```
+
+## Don't fix it with a wildcard in the repository name
+
+A pattern such as `repo:octo-org/octo-repo:*` fails too, because the IDs sit between the names and the colon. It is tempting to loosen it until it works:
+
+<MarkedCode lines={['repo:octo-org*/octo-repo*:*']} mark={['*']} />
+
+Don't. With `StringLike`, `*` matches any characters, so this also trusts an owner called `octo-org-something`, which anyone can register. Use the IDs and `StringEquals`.
+
+## Still not authorized? Check the branch, environment and case
+
+The part after the prefix depends on how the job runs, and it has to match as well. Pick your job:
+
+<SubjectEndings />
+
+An `environment:` replaces the branch in the subject. Adding one to a working deploy job is enough to break it.
+
+Upper and lower case count too: `StringEquals` and `StringLike` are both <ExternalLink href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html">case-sensitive</ExternalLink>. Copy the names from the output of `gh api` or CloudTrail instead of typing them.
+
+## Move an older repository to immutable subjects
+
+A condition can list several values, and any one of them is enough, so you can switch without a failed deploy:
+
+1. Add the new subject to the trust policy next to the old one.
+2. Opt the repository in, in its OIDC settings or through the API.
+3. Run the workflow, and check in CloudTrail that the new subject arrives.
+4. Remove the old subject.
+
+Don't skip step 4. Until the old subject is gone, the role still trusts a name.
+
+## How I ran into it
+
+I set up the roles for this site in November 2026, with trust policies written the way I knew. The first `terraform plan` in CI was denied. The login action retries by itself, so CloudTrail shows 12 denied calls in 49 seconds, all with a subject my policy didn't expect. Pinning the IDs fixed it.
+
+<DeniedCalls />
+
+A week later I found the old format again, in a role I had added in a different Terraform stack. Nothing had used that role yet, so nothing had failed. If you have more than one stack, search all of them for `:sub`.
+
+The corrected policy then failed the security scan: Checkov's `CKV_AWS_358` did not accept the new format. I skipped that check for this one policy and wrote the reason next to it. A newer Checkov version may no longer need that.
+
+The roles and what each one may do are described in [how this site is built](/projects/this-site/#no-stored-keys-in-ci), and the Terraform is <ExternalLink href="https://github.com/lasiurusbat/vedad-dizdarevic-dev-infra/blob/main/bootstrap/oidc.tf">public on GitHub</ExternalLink>.

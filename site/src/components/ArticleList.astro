@@ -1,0 +1,78 @@
+---
+/** The home page's Articles section: one full-width row per article, with its drawing. */
+import { type Locale, useTranslations } from '../i18n';
+import { articlePath, getArticles } from '../lib/articles';
+import KeyMark from './articles/KeyMark.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const articles = await getArticles();
+const date = new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+---
+
+<ul role="list">
+  {articles.map(({ id, data }) => (
+    <li>
+      <a href={articlePath(id)} class="row">
+        <div>
+          <h3 class="title text-2xl" lang="en">
+            {data.title}
+          </h3>
+          <span class="text-muted mt-3 block">{data.teaser[locale]}</span>
+          <span class="text-muted mt-3 block text-sm">
+            <time datetime={data.published.toISOString().slice(0, 10)}>
+              {date.format(data.published)}
+            </time>
+            {locale !== 'en' && `, ${t.inEnglish}`}
+          </span>
+        </div>
+        {data.illustration === 'key' && <KeyMark />}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  li:last-child {
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .row {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 1.5rem;
+    padding-block: 2rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .title {
+    text-decoration: underline transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.15s;
+  }
+
+  .row:hover .title {
+    text-decoration-color: currentColor;
+  }
+
+  @media (min-width: 48rem) {
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      align-items: center;
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+    }
+  }
+</style>

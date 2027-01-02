@@ -1,0 +1,605 @@
+---
+/**
+ * The OIDC article's drawing: the subject GitHub sends is a key whose two teeth are the owner and
+ * repository IDs, the trust policy a see-through padlock lying on its side. Without slots for the
+ * teeth the key stays outside. With them it goes in and turns; the cam at the end of the barrel
+ * pulls the latch out of the shackle's notch and the shackle slides out. No springs.
+ *
+ * Built in the denied state and moved by scripts/lock.ts; both get every shape from shape.ts.
+ * `open` and `no` on the <svg> show the result. CSP: SVG attributes and classes only.
+ */
+import PadlockKey from './PadlockKey.astro';
+import { barWidth, DENIED, frame, mix, NARROW, ROWS, SKEW_X, SKEW_Y, WIDE } from './shape';
+
+interface Props {
+  /** `wide` and `narrow` are the article's two drawings; `mark` is the wide one without labels. */
+  variant: 'wide' | 'narrow' | 'mark';
+  /** Heavier lines, no text, and only the sign on the display, for very small sizes. */
+  small?: boolean;
+}
+
+const { variant, small = false } = Astro.props;
+const l = variant === 'narrow' ? NARROW : WIDE;
+const at = frame(l, DENIED);
+const { x, y, large, key, body, shackle, cam, display } = l;
+const id = `padlock-${variant}`;
+const pick = (big: number, little: number) => (large ? big : little);
+
+// The body: a thin slab with rounded corners, its left edge in perspective.
+const dx = body.depth * SKEW_X;
+const dy = body.depth * SKEW_Y;
+const left = x - dx;
+const front = x + dx;
+const { right } = body;
+const top = y + dy - body.above;
+const bottom = y + dy + body.below;
+const skew = `matrix(${SKEW_X} ${SKEW_Y} 0 1 ${x} ${y})`;
+const R = body.radius;
+/** A rounded rectangle, `inset` from the front face's edge. */
+const plate = (inset: number) => ({
+  x: front + inset,
+  y: top + inset,
+  width: right - front - 2 * inset,
+  height: bottom - top - 2 * inset,
+  rx: R - inset,
+});
+// The slab's rim: the outline around the front and back faces together, less the front face. The
+// outline leaves the front face where its corners run in the direction of the depth.
+const depth = Math.hypot(dx, dy);
+const nx = (R * dy) / depth;
+const ny = (R * dx) / depth;
+const arc = (px: number, py: number) => `A${R} ${R} 0 0 1 ${px} ${py}`;
+const outline =
+  `M${right - R + nx} ${top + R - ny}${arc(right, top + R)}V${bottom - R}${arc(right - R, bottom)}` +
+  `H${front + R}${arc(front + R - nx, bottom - R + ny)}l${-2 * dx} ${-2 * dy}` +
+  `${arc(left, bottom - R - 2 * dy)}V${top + R - 2 * dy}${arc(left + R, top - 2 * dy)}` +
+  `H${right - R - 2 * dx}${arc(right - R + nx - 2 * dx, top + R - ny - 2 * dy)}Z`;
+const face =
+  `M${front + R} ${top}H${right - R}${arc(right, top + R)}V${bottom - R}${arc(right - R, bottom)}` +
+  `H${front + R}${arc(front, bottom - R)}V${top + R}${arc(front + R, top)}Z`;
+const edge = pick(11, 6);
+const tall = bottom - top;
+const streak = (from: number, width: number) =>
+  `M${front + 10 + from} ${bottom}l${tall * 0.42} ${-tall}h${width}l${-tall * 0.42} ${tall}z`;
+const screws = [
+  [front + edge * 2.3, top + edge * 2.3],
+  ...(large ? [[front + edge * 2.3, bottom - edge * 2.3]] : []),
+] as [number, number][];
+
+// Inside: the shackle's sockets and steel collars, the barrel, the latch's shaft.
+const rod = shackle.rod;
+const exit = right - dx;
+const legs = [shackle.heel, shackle.toe];
+const barrel = key.r + key.tooth + pick(8, 5);
+const shaftHalf = (cam.to - cam.from) * 0.31 + 2;
+const shaftLeft = (cam.from + cam.to) / 2 - shaftHalf;
+const rodEdge = y + shackle.heel.y + rod / 2;
+
+// The display.
+const d = display;
+const letter = d.font * 0.6;
+const textX = d.x + d.pad;
+const lineY = (row: number) => d.y + pick(60, 41) + row * d.font * 1.5;
+/** Each letter on its own, because the lock reads them one by one. `read`: what the old policy has. */
+const letters = (row: { text: string; id: boolean }[], read: boolean) =>
+  row
+    .flatMap(({ text, id: added }) => {
+      const attributes = added ? ' data-added fill-opacity="0"' : read ? ' class="read"' : '';
+      return [...text].map((ch) => `<tspan data-letter${attributes}>${ch}</tspan>`);
+    })
+    .join('');
+const gap = (row: number) => {
+  const width = 7 * letter - 4;
+  return `M${textX + ROWS[row]![0]!.text.length * letter + 2} ${lineY(row) - d.font * 0.95}h${width}v${d.font * 1.28}h${-width}z`;
+};
+const barH = pick(40, 27);
+const bar = {
+  x: d.x + pick(8, 5),
+  y: d.y + d.height - barH - pick(8, 5),
+  width: barWidth(l),
+  height: barH,
+  rx: pick(5, 3),
+};
+const sign = small
+  ? { x: d.x + d.width / 2, y: d.y + d.height / 2, r: 46 }
+  : { x: bar.x + barH / 2, y: bar.y + barH / 2, r: barH * 0.24 };
+const tick = `M${sign.x - sign.r} ${sign.y}l${sign.r * 0.75} ${sign.r * 0.8}L${sign.x + sign.r} ${sign.y - sign.r * 0.8}`;
+const c = sign.r * 0.8;
+const cross = `M${sign.x - c} ${sign.y - c}l${2 * c} ${2 * c}M${sign.x + c} ${sign.y - c}l${-2 * c} ${2 * c}`;
+const screen = { x: d.x + 4, y: d.y + 4, width: d.width - 8, height: d.height - 8, rx: pick(7, 4) };
+
+const spark = (cy: number) =>
+  [-50, -18, 18, 50]
+    .map((deg) => {
+      const a = (deg * Math.PI) / 180;
+      const point = (r: number) =>
+        `${(x + 2 + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
+      return `M${point(key.tooth * 0.45)}L${point(key.tooth * 0.9)}`;
+    })
+    .join('');
+const toothAt = key.r + key.tooth * 0.55;
+const sent = [ROWS.slice(0, 2).flat(), ROWS[2]!];
+const width = (parts: { text: string }[], font: number) =>
+  parts.reduce((n, part) => n + part.text.length, 0) * font * 0.6;
+const decorative = variant === 'mark';
+---
+
+<svg
+  class:list={['padlock no', variant, { small }]}
+  viewBox={decorative ? '40 0 1258 376' : `0 0 ${l.width} ${l.height}`}
+  data-padlock={variant}
+  role={decorative ? undefined : 'img'}
+  aria-label={
+    decorative
+      ? undefined
+      : 'A key with two teeth, the owner and repository IDs, at the keyhole of a see-through padlock. The padlock’s display shows the trust policy. The teeth only pass if the keyhole has slots for them.'
+  }
+  aria-hidden={decorative ? 'true' : undefined}
+  focusable={decorative ? 'false' : undefined}
+>
+  <defs>
+    <clipPath id={`${id}-front`}>
+      <path data-front d={at.front}></path>
+    </clipPath>
+    <clipPath id={`${id}-inside`}>
+      <path d={`M${x} 0H${right}V900H${x}Z`}></path>
+    </clipPath>
+    <clipPath id={`${id}-face`}>
+      <path d={face}></path>
+    </clipPath>
+    <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="1">
+      <stop class="tint" offset="0" stop-opacity="0.2"></stop>
+      <stop class="tint" offset="0.55" stop-opacity="0.07"></stop>
+      <stop class="tint" offset="1" stop-opacity="0.17"></stop>
+    </linearGradient>
+  </defs>
+
+  <rect class="back fine" {...plate(0)} x={left} y={top - 2 * dy}></rect>
+  {legs.map((leg) => (
+    <rect
+      class="socket fine"
+      x={leg.x - pick(8, 4)}
+      y={y + leg.y - rod / 2 - 3}
+      width={exit - leg.x + pick(8, 4)}
+      height={rod + 6}
+    />
+  ))}
+  {legs.map((leg) => (
+    <rect
+      class="steel fine"
+      x={right - pick(56, 21)}
+      y={y + leg.y - rod / 2 - pick(6, 3)}
+      width={pick(30, 15)}
+      height={rod + pick(12, 6)}
+      rx={pick(3, 2)}
+    />
+  ))}
+  <path class="rod" data-rod d={at.rod} stroke-width={rod}></path>
+  <path class="rod-fill" data-rod-fill d={at.rodFill} stroke-width={rod - 3.6}></path>
+  <path class="rod-light fine" data-rod-light d={at.rodLight} stroke-width={pick(2.5, 1.4)}></path>
+  <path
+    class="notch fine"
+    data-notch
+    transform={at.notch}
+    d={`M${shaftLeft} ${rodEdge + 1}v${-pick(12, 6)}h${2 * shaftHalf}v${pick(12, 6)}z`}
+  ></path>
+  <path
+    class="socket fine"
+    d={`M${shaftLeft} ${rodEdge}h${2 * shaftHalf}V${y - cam.low}h${-2 * shaftHalf}z`}
+  ></path>
+  <path class="barrel fine" d={`M${x} ${y - barrel}H${cam.from - 4}V${y + barrel}H${x}Z`}></path>
+  <path
+    class="seam fine"
+    d={[0.36, 0.62, 0.88]
+      .map((t) => `M${mix(x, cam.from, t)} ${y - barrel}V${y + barrel}`)
+      .join('')}
+  ></path>
+  <path class="latch fine" data-latch d={at.latch}></path>
+  <path class="steel fine" data-cam d={at.cam}></path>
+  <PadlockKey layout={l} at={at} clip={`${id}-inside`} />
+
+  <path class="glass" fill={`url(#${id}-glass)`} d={face}></path>
+  <path
+    class="glare fine"
+    clip-path={`url(#${id}-face)`}
+    d={streak(0, tall * 0.13) + streak(tall * 0.2, tall * 0.035)}
+  ></path>
+  <rect class="bevel fine" {...plate(edge)}></rect>
+  {screws.map(([cx, cy]) => (
+    <g class="fine">
+      <circle class="steel" cx={cx} cy={cy} r={pick(6.5, 3.6)} />
+      <path
+        class="seam"
+        d={`M${cx - pick(4, 2)} ${cy + pick(3, 1.6)}l${pick(8, 4)} ${-pick(6, 3.2)}`}
+      />
+    </g>
+  ))}
+
+  <g class="display">
+    <rect class="bezel" x={d.x} y={d.y} width={d.width} height={d.height} rx={pick(10, 6)}></rect>
+    <rect class="screen" {...screen}></rect>
+    <text class="caption" x={textX} y={d.y + pick(30, 20)} font-size={pick(15, 10.5)}>
+      Trust policy allows
+    </text>
+    {ROWS.map((row, i) => (
+      <text
+        x={textX}
+        y={lineY(i)}
+        font-size={d.font}
+        textLength={width(row, d.font).toFixed(1)}
+        set:html={letters(row, i === 0)}
+      />
+    ))}
+    <path class="missing" data-missing d={gap(0) + gap(1)} opacity={at.missing}></path>
+    <rect class="bar" {...bar}></rect>
+    <rect class="progress" data-progress {...bar} width={at.progress}></rect>
+    <text
+      class="result"
+      data-result
+      x={bar.x + barH * 0.95}
+      y={bar.y + barH / 2 + pick(6, 4)}
+      font-size={pick(17, 11.5)}
+    >
+      {at.text}
+    </text>
+    <path class="sign tick" pathLength="1" stroke-width={pick(3, 2)} d={tick}></path>
+    <path class="sign cross" pathLength="1" stroke-width={pick(3, 2)} d={cross}></path>
+    <rect class="flash" {...screen}></rect>
+  </g>
+
+  <path class="glass" fill={`url(#${id}-glass)`} fill-rule="evenodd" d={outline + face}></path>
+  <rect
+    class="plate"
+    transform={skew}
+    x={-body.depth * 0.84}
+    y={-barrel - pick(6, 3)}
+    width={body.depth * 1.68}
+    height={2 * barrel + pick(12, 6)}
+    rx={body.depth * 0.84}
+  ></rect>
+  <path class="keyhole" data-keyhole transform={skew} d={at.keyhole}></path>
+  <PadlockKey layout={l} at={at} clip={`${id}-front`} />
+  <path
+    class="hit"
+    data-hit
+    stroke-width={pick(3.5, 2.2)}
+    d={spark(y - toothAt) + spark(y + toothAt)}
+    opacity={at.hit}
+  ></path>
+
+  {!decorative && (
+    <>
+      <text class="label" x={l.sent.x} y={l.sent.y} font-size={l.sent.font}>
+        GitHub sends
+      </text>
+      {sent.map((parts, i) => (
+        <text
+          x={l.sent.x}
+          y={l.sent.y + (i + 1) * l.sent.line}
+          font-size={l.sent.font}
+          textLength={Math.min(width(parts, l.sent.font), l.width - 4).toFixed(1)}
+          set:html={parts
+            .map(({ text, id: mark }) => (mark ? `<tspan data-id>${text}</tspan>` : text))
+            .join('')}
+        />
+      ))}
+    </>
+  )}
+</svg>
+
+<style>
+  .padlock {
+    --state: var(--muted);
+    /* The display is dark in both themes, like a real one. */
+    --lcd: #0a0d14;
+    --lcd-text: #8d9aa6;
+    --lcd-green: #7ed8a6;
+    --lcd-red: #f28e7c;
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .no {
+    --state: var(--denied);
+  }
+
+  .open {
+    --state: var(--allowed);
+  }
+
+  .padlock :global(text) {
+    font-family: var(--font-mono);
+    letter-spacing: 0;
+    fill: var(--fg);
+  }
+
+  .padlock :global(:is(.id, [data-id])) {
+    font-weight: 600;
+    fill: var(--accent);
+  }
+
+  .padlock .label {
+    font-family: var(--font-sans);
+    fill: var(--muted);
+  }
+
+  /* The body */
+  .tint {
+    stop-color: var(--accent);
+  }
+
+  .back {
+    stroke: var(--border-strong);
+    stroke-opacity: 0.45;
+    stroke-width: 1.2;
+  }
+
+  .glass {
+    stroke: color-mix(in srgb, var(--accent) 75%, var(--fg));
+    stroke-width: 1.7;
+    transition: stroke 0.4s;
+  }
+
+  .open .glass {
+    stroke: color-mix(in srgb, var(--allowed) 65%, var(--border-strong));
+  }
+
+  .bevel {
+    stroke: var(--fg);
+    stroke-opacity: 0.16;
+    stroke-width: 1.2;
+  }
+
+  .glare {
+    fill: var(--fg);
+    fill-opacity: 0.055;
+  }
+
+  .steel {
+    fill: color-mix(in srgb, var(--border-strong) 45%, var(--bg));
+    stroke: var(--muted);
+    stroke-width: 1.3;
+  }
+
+  .seam {
+    stroke: var(--border-strong);
+    stroke-opacity: 0.65;
+    stroke-width: 1.1;
+  }
+
+  /* The inside */
+  .socket {
+    fill: var(--bg);
+    fill-opacity: 0.55;
+    stroke: var(--border-strong);
+    stroke-opacity: 0.7;
+    stroke-width: 1.1;
+  }
+
+  .notch {
+    fill: var(--bg);
+  }
+
+  .barrel {
+    fill: color-mix(in srgb, var(--accent) 9%, var(--bg));
+    fill-opacity: 0.75;
+    stroke: var(--border-strong);
+    stroke-width: 1.3;
+  }
+
+  .latch {
+    fill: color-mix(in srgb, var(--state) 45%, var(--bg));
+    stroke: var(--state);
+    stroke-width: 1.5;
+    transition:
+      fill 0.3s,
+      stroke 0.3s;
+  }
+
+  .rod,
+  .rod-fill {
+    stroke-linecap: butt;
+    transition: stroke 0.3s;
+  }
+
+  .rod {
+    stroke: var(--state);
+  }
+
+  .rod-fill {
+    stroke: color-mix(in srgb, var(--state) 24%, var(--bg));
+  }
+
+  .rod-light {
+    stroke: var(--fg);
+    stroke-opacity: 0.22;
+  }
+
+  /* The keyhole */
+  .plate {
+    fill: color-mix(in srgb, var(--border-strong) 42%, var(--bg));
+    stroke: var(--muted);
+    stroke-width: 1.6;
+  }
+
+  .keyhole {
+    fill: light-dark(#20232e, #06060a);
+    stroke: var(--fg);
+    stroke-width: 1.8;
+  }
+
+  .hit {
+    stroke: var(--denied);
+  }
+
+  /* The display */
+  .bezel {
+    fill: color-mix(in srgb, #000 30%, var(--bg));
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+  }
+
+  .screen {
+    fill: var(--lcd);
+    stroke: var(--state);
+    stroke-opacity: 0.5;
+    stroke-width: 1.2;
+    transition: stroke 0.3s;
+  }
+
+  .open .screen {
+    stroke-opacity: 1;
+    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--allowed) 60%, transparent));
+  }
+
+  .display :global(text) {
+    fill: var(--lcd-text);
+  }
+
+  .display .caption,
+  .display .result {
+    font-family: var(--font-sans);
+  }
+
+  .display :global([data-letter].read) {
+    fill: var(--lcd-green);
+  }
+
+  .no .display :global([data-letter].read) {
+    fill: #fff;
+  }
+
+  .missing {
+    stroke: var(--lcd-red);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+  }
+
+  .bar {
+    fill: #1b2130;
+    transition: fill 0.25s;
+  }
+
+  .progress {
+    fill: #3f6f80;
+  }
+
+  .display .result {
+    font-weight: 600;
+    fill: #dfe7ec;
+  }
+
+  .no .bar {
+    fill: var(--lcd-red);
+  }
+
+  .open .bar {
+    fill: var(--lcd-green);
+  }
+
+  :is(.no, .open) .progress {
+    opacity: 0;
+  }
+
+  :is(.no, .open) .display .result {
+    fill: #0d1118;
+  }
+
+  .sign {
+    stroke: #0d1118;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    /* A round cap would show as a dot while the line has no length. */
+    opacity: 0;
+  }
+
+  .no .cross,
+  .open .tick {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.35s 0.1s;
+  }
+
+  .flash {
+    fill: var(--lcd-red);
+    opacity: 0;
+  }
+
+  .open .flash {
+    fill: var(--lcd-green);
+  }
+
+  .moved.open .flash {
+    animation: flash 0.9s ease-out;
+  }
+
+  .moved.no .flash {
+    animation: flash 0.5s ease-out;
+  }
+
+  @keyframes flash {
+    from {
+      opacity: 0.75;
+    }
+  }
+
+  /* Very small sizes: an outline of the lock, and its sign. */
+  .small {
+    & :global(.fine),
+    & :global(text),
+    & .missing,
+    & .bar,
+    & .progress,
+    & .bezel {
+      display: none;
+    }
+
+    & .glass,
+    & .plate,
+    & .keyhole {
+      stroke-width: 9;
+    }
+
+    & .screen {
+      fill: var(--state);
+      stroke: none;
+      filter: none;
+    }
+
+    & .sign {
+      stroke: var(--bg);
+      stroke-width: 20;
+    }
+
+    & .hit {
+      stroke-width: 12;
+    }
+  }
+
+  /*
+   * The first slide starts with the key outside, so it stays hidden until the script has placed it
+   * there, or for a second at most if the script never comes.
+   */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    :global([data-subject-key]) .padlock:not(.ready) :global([data-key]) {
+      animation: show 0s 1s both;
+    }
+  }
+
+  @keyframes show {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .padlock * {
+      transition: none;
+      animation: none;
+    }
+  }
+</style>

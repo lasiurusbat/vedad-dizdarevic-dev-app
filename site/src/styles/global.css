@@ -32,6 +32,9 @@
   --accent: light-dark(#386474, #8fb4c3);
   --border: light-dark(#d9dce6, #1f2433);
   --border-strong: light-dark(#83909a, #6c7c86);
+  /* The two results in an article's drawing, on bg: light 6.1 / 5.7, dark 8.1 / 11.1. */
+  --denied: light-dark(#b0382b, #f28e7c);
+  --allowed: light-dark(#1c7549, #7ed8a6);
   /* Card panel (the `card` utility): vertical fade plus faint line art. */
   --card-top: light-dark(#ffffff, #1b1c28);
   --card-bottom: light-dark(#f5f6fa, #10111b);
@@ -375,15 +378,29 @@
   }
 }
 
-/* Legal pages are read, not shown off: plain headings, without the case studies' plates. */
-.prose.legal > h2 {
+/* Legal pages and articles are read, not shown off: plain headings, without the case studies' plates. */
+.prose:is(.legal, .article) > h2 {
   margin-top: 2.5rem;
   margin-bottom: 0.75rem;
   padding-top: 0;
   font-size: 1.25rem;
 }
 
-.prose.legal > h2::before,
-.prose.legal > h2::after {
+.prose:is(.legal, .article) > h2::before,
+.prose:is(.legal, .article) > h2::after {
   content: none;
+}
+
+/* Code in an article wraps, so the end of a long error or policy line is never hidden on a phone.
+   Copying still gives the original line. */
+.prose.article pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* An article's headings sit beside its rail, so they are larger than a legal page's. */
+.prose.article > h2 {
+  margin-top: 3.5rem;
+  margin-bottom: 1rem;
+  font-size: clamp(1.45rem, 1.25rem + 0.9vw, 1.9rem);
 }

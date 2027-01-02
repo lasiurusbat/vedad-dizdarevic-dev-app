@@ -1,0 +1,116 @@
+---
+/**
+ * Beside an article on wide screens: the thing the article is about, split into its parts, above
+ * the section links. The parts the current section is about are lit (scripts/article-rail.ts). The parts
+ * and what each section lights come from the article's `outline` frontmatter.
+ */
+import type { Article } from '../../lib/articles';
+
+interface Props {
+  outline: NonNullable<Article['data']['outline']>;
+}
+
+const { outline } = Astro.props;
+const first = outline.sections[0];
+---
+
+<aside class="rail text-sm" data-rail>
+  <div aria-hidden="true">
+    {outline.parts.map(({ text, tooth }, i) => (
+      <span class:list={['part', { tooth, on: first?.parts.includes(i) }]} data-part>
+        {text}
+      </span>
+    ))}
+  </div>
+  <nav aria-label="On this page" class="mt-5">
+    <ol role="list">
+      {outline.sections.map(({ id, label, parts }) => (
+        <li>
+          <a href={`#${id}`} data-parts={parts.join(' ')}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+</aside>
+
+<script>
+  import { initRail } from '../../scripts/article-rail';
+
+  for (const rail of document.querySelectorAll<HTMLElement>('[data-rail]')) initRail(rail);
+</script>
+
+<style>
+  .rail {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .rail {
+      position: sticky;
+      top: 6rem;
+      display: block;
+      align-self: start;
+    }
+  }
+
+  .part {
+    display: block;
+    width: 11.6rem;
+    padding: 0.62rem 0.7rem;
+    border: 1px solid var(--border-strong);
+    border-bottom: 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  .part:first-child {
+    border-radius: 10px 10px 0 0;
+  }
+
+  .part:last-child {
+    border-bottom: 1px solid var(--border-strong);
+    border-radius: 0 0 10px 10px;
+  }
+
+  .tooth {
+    width: 14rem;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .on {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+    box-shadow: 0 1px 0 var(--accent);
+    color: var(--fg);
+  }
+
+  a {
+    display: block;
+    padding-block: 0.3rem;
+    color: var(--muted);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  a:hover,
+  a[aria-current] {
+    color: var(--fg);
+  }
+
+  a[aria-current] {
+    font-weight: 500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .part {
+      transition: none;
+    }
+  }
+</style>

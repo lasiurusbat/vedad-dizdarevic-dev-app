@@ -5,7 +5,7 @@ seo:
   title: 'Privater S3-Bucket hinter Cloudflare Worker, mit Terraform'
   description: 'So läuft dieses Portfolio: ein privater S3-Bucket hinter einem Cloudflare Worker, AWS und Cloudflare in Terraform, GitHub Actions mit OIDC statt Schlüsseln.'
 published: 2026-11-07
-updated: 2026-12-04
+updated: 2027-01-01
 problem: 'Ich habe dieses Portfolio mit den Praktiken gebaut, die ich bei einer Kundenplattform einsetzen würde, im Maßstab eines Portfolios und fast ohne Kosten. Es musste standardmäßig privat sein, aus Code neu aufbaubar, ohne gespeicherte Schlüssel deploybar und offen darüber, was noch fehlt.'
 stack: ['Cloudflare Workers', 'AWS S3', 'Terraform', 'GitHub Actions', 'Astro']
 facts:
@@ -85,6 +85,8 @@ GitHub Actions übernimmt AWS-Rollen per OIDC. Ein kleiner Bootstrap-Stack, einm
 Eine vierte Rolle, **`vdd-key-rotation`**, entsteht mit der übrigen Infrastruktur und vertraut dem Branch `main` des App-Repositorys. Sie darf die Zugriffsschlüssel eines einzigen IAM-Benutzers, des Workers, auflisten, anlegen, ändern und löschen, sonst nichts. Ein wöchentlicher Workflow nutzt sie, um diesen Schlüssel zu ersetzen, sobald er 80 Tage alt ist: Er legt den neuen Schlüssel an, prüft, dass er den Website-Bucket lesen kann, setzt die Secrets des Workers, führt den Smoke-Test aus und löscht erst dann den alten Schlüssel.
 
 GitHub vergibt inzwischen unveränderliche Subjects (`repo:<owner>@<ownerId>/<repo>@<repoId>`), deshalb vertrauen die Rollen den numerischen IDs von Owner und Repository. Ein neues Repository mit demselben Namen bekommt eine neue ID und keinen Zugriff.
+
+<ArticleLink slug="github-actions-aws-oidc-immutable-subject" label="Der Fehler dazu und die Lösung" />
 
 ## Zwei Repositories, zwei Pipelines
 

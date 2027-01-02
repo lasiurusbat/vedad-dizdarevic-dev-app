@@ -131,24 +131,18 @@ test('language switch and hreflang point at the translation', async ({ page }) =
   ]);
 });
 
-test('the closing band links each case study to the next, wrapping round, in both languages', async ({
-  page,
-}) => {
-  for (const [from, label, to, title] of [
-    ['/projects/sorted/', 'Next case study', '/projects/rainalert/', 'Rain Alert'],
-    ['/projects/rainalert/', 'Next case study', '/projects/this-site/', 'This site'],
-    ['/projects/this-site/', 'Next case study', '/projects/whocalledback/', 'WhoCalledBack'],
-    ['/projects/whocalledback/', 'Next case study', '/projects/sorted/', 'Sorted'],
-    ['/de/projects/sorted/', 'Nächste Fallstudie', '/de/projects/rainalert/', 'Rain Alert'],
-    ['/de/projects/rainalert/', 'Nächste Fallstudie', '/de/projects/this-site/', 'Diese Website'],
-    [
-      '/de/projects/this-site/',
-      'Nächste Fallstudie',
-      '/de/projects/whocalledback/',
-      'WhoCalledBack',
-    ],
-    ['/de/projects/whocalledback/', 'Nächste Fallstudie', '/de/projects/sorted/', 'Sorted'],
-  ]) {
+// One test per page: together they load 16 pages, too many for one test's time limit.
+for (const [from, label, to, title] of [
+  ['/projects/sorted/', 'Next case study', '/projects/rainalert/', 'Rain Alert'],
+  ['/projects/rainalert/', 'Next case study', '/projects/this-site/', 'This site'],
+  ['/projects/this-site/', 'Next case study', '/projects/whocalledback/', 'WhoCalledBack'],
+  ['/projects/whocalledback/', 'Next case study', '/projects/sorted/', 'Sorted'],
+  ['/de/projects/sorted/', 'Nächste Fallstudie', '/de/projects/rainalert/', 'Rain Alert'],
+  ['/de/projects/rainalert/', 'Nächste Fallstudie', '/de/projects/this-site/', 'Diese Website'],
+  ['/de/projects/this-site/', 'Nächste Fallstudie', '/de/projects/whocalledback/', 'WhoCalledBack'],
+  ['/de/projects/whocalledback/', 'Nächste Fallstudie', '/de/projects/sorted/', 'Sorted'],
+] as const) {
+  test(`the closing band of ${from} links to the next case study, ${to}`, async ({ page }) => {
     await page.goto(from);
     const next = page.locator('aside.closing').getByRole('link', { name: new RegExp(label) });
     await expect(next).toHaveAttribute('href', to);
@@ -156,8 +150,8 @@ test('the closing band links each case study to the next, wrapping round, in bot
     await next.click();
     await expect(page).toHaveURL(to);
     await expect(page.locator('h1')).toContainText(title);
-  }
-});
+  });
+}
 
 test('the closing band links every other case study exactly once, in both languages', async ({
   page,

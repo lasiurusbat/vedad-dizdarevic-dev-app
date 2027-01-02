@@ -1,0 +1,17 @@
+---
+/**
+ * The OIDC article's padlock without its labels, for links to the article: on the home page, and
+ * `small` in a case study's panel. Decorative. It opens for someone pointing at the link around it.
+ */
+import LockScript from './LockScript.astro';
+import Padlock from './Padlock.astro';
+
+interface Props {
+  small?: boolean;
+}
+
+const { small = false } = Astro.props;
+---
+
+<Padlock variant="mark" small={small} />
+<LockScript />

@@ -17,6 +17,9 @@ async function sitemapPaths(): Promise<string[]> {
   );
 }
 
+/** Case studies and articles. */
+const isArticle = (path: string) => /\/(projects|articles)\//.test(path);
+
 const jsonLd = async (page: Page) =>
   JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '') as {
     '@context': string;
@@ -35,6 +38,7 @@ async function ldNode(page: Page, type: string) {
 test('every page has its own title and description, and a canonical URL to itself', async ({
   page,
 }) => {
+  test.setTimeout(120_000); // Visits every page, like the sweep.
   const paths = await sitemapPaths();
   expect(paths.length).toBeGreaterThanOrEqual(8);
   const titles = new Set<string>();
@@ -50,7 +54,10 @@ test('every page has its own title and description, and a canonical URL to itsel
     expect(description?.length, path).toBeLessThanOrEqual(160);
     descriptions.add(description!);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}${path}`);
-    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
+    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(
+      // Articles are in English only: `en` and `x-default`.
+      path.startsWith('/articles/') ? 2 : 3,
+    );
   }
   expect(titles.size).toBe(paths.length);
   expect(descriptions.size).toBe(paths.length);
@@ -68,15 +75,16 @@ test('the sitemap lists each page with its translation, and robots.txt points at
   expect(robots).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);
 });
 
-test('the sitemap and the structured data agree on when a case study last changed', async ({
+test('the sitemap and the structured data agree on when an article last changed', async ({
   page,
 }) => {
+  test.setTimeout(120_000); // Visits every page, like the sweep.
   const entries = [...(await sitemap()).matchAll(/<url>(.*?)<\/url>/gs)].map((m) => ({
     path: new URL(m[1]!.match(/<loc>([^<]+)/)![1]!).pathname,
     lastmod: m[1]!.match(/<lastmod>(\d{4}-\d{2}-\d{2})/)?.[1],
   }));
   for (const { path, lastmod } of entries) {
-    if (!path.includes('/projects/')) {
+    if (!isArticle(path)) {
       expect(lastmod, path).toBeUndefined();
       continue;
     }
@@ -89,6 +97,7 @@ test('the sitemap and the structured data agree on when a case study last change
 });
 
 test('every page has share tags and its own 1200 x 630 PNG', async ({ page }) => {
+  test.setTimeout(120_000); // Visits every page, like the sweep.
   const paths = await sitemapPaths();
   const images = new Set<string>();
   const content = (selector: string) => page.locator(selector).getAttribute('content');
@@ -100,13 +109,17 @@ test('every page has share tags and its own 1200 x 630 PNG', async ({ page }) =>
     );
     expect(await content('meta[property="og:url"]'), path).toBe(`${SITE}${path}`);
     expect(await content('meta[property="og:type"]'), path).toBe(
-      path.includes('/projects/') ? 'article' : 'website',
+      isArticle(path) ? 'article' : 'website',
     );
     const german = path.startsWith('/de/');
     expect(await content('meta[property="og:locale"]'), path).toBe(german ? 'de_DE' : 'en_US');
-    expect(await content('meta[property="og:locale:alternate"]'), path).toBe(
-      german ? 'en_US' : 'de_DE',
-    );
+    if (path.startsWith('/articles/')) {
+      await expect(page.locator('meta[property="og:locale:alternate"]'), path).toHaveCount(0);
+    } else {
+      expect(await content('meta[property="og:locale:alternate"]'), path).toBe(
+        german ? 'en_US' : 'de_DE',
+      );
+    }
     expect(await content('meta[name="twitter:card"]'), path).toBe('summary_large_image');
 
     const url = new URL((await content('meta[property="og:image"]'))!);

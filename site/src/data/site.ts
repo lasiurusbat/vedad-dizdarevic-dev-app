@@ -23,6 +23,6 @@ export const TURNSTILE_SITE_KEY: string =
 
 /** The CV in a language. Built from cv/data.yaml by cv/build.sh as part of the site build. */
 export const cvUrl = (locale: Locale) => `/cv/Vedad_Dizdarevic_CV_${locale.toUpperCase()}.pdf`;
-/** The share image of a page: a case study by its slug, otherwise the home page's. */
+/** The share image of a page: a case study or article by its slug, otherwise the home page's. */
 export const ogImagePath = (locale: Locale, slug = 'home') => `/og/${slug}-${locale}.png`;
 export const CONTACT_EMAIL = 'hello@vedad-dizdarevic.dev';

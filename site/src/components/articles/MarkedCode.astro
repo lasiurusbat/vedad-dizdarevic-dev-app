@@ -1,0 +1,46 @@
+---
+/**
+ * A code block with the parts that matter highlighted. Classes only: a syntax highlighter would
+ * write `style` attributes, which the CSP rejects. `old` lines are struck through.
+ */
+interface Props {
+  lines: (string | { old: string })[];
+  /** Every occurrence of these strings is highlighted. */
+  mark: string[];
+}
+
+const { lines, mark } = Astro.props;
+
+function split(line: string) {
+  const parts: { text: string; hit: boolean }[] = [];
+  let rest = line;
+  while (rest) {
+    const hits = mark.map((m) => ({ m, at: rest.indexOf(m) })).filter((h) => h.at >= 0);
+    const next = hits.sort((a, b) => a.at - b.at)[0];
+    if (!next) break;
+    if (next.at) parts.push({ text: rest.slice(0, next.at), hit: false });
+    parts.push({ text: next.m, hit: true });
+    rest = rest.slice(next.at + next.m.length);
+  }
+  if (rest) parts.push({ text: rest, hit: false });
+  return parts;
+}
+
+const last = lines.length - 1;
+---
+
+<pre><code>{lines.map((line, i) => <>{typeof line === 'string' ? split(line).map((p) => p.hit ? <mark>{p.text}</mark> : p.text) : <del>{line.old}</del>}{i < last && '\n'}</>)}</code></pre>
+
+<style>
+  mark {
+    padding: 0.1em 0.15em;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  del {
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+/**
+ * The owner's 12 denied AssumeRoleWithWebIdentity calls of 2026-11-02, as seconds after the first
+ * one. From the eventTime of each CloudTrail event (eu-central-1); CloudTrail keeps them 90 days.
+ */
+const seconds = [0, 0, 0, 1, 1, 1, 2, 3, 5, 15, 39, 49];
+const WIDTH = 700;
+/** Calls in the same second stand side by side. */
+const bars = seconds.map((s, i) => (s / 49) * (WIDTH - 20) + (i - seconds.indexOf(s)) * 4.5);
+---
+
+<figure class="not-prose my-8">
+  <svg
+    viewBox={`0 0 ${WIDTH} 56`}
+    preserveAspectRatio="none"
+    role="img"
+    aria-label="Twelve denied calls in 49 seconds: eight in the first three seconds, then four further and further apart."
+  >
+    {bars.map((x) => (
+      <rect x={x.toFixed(1)} y="0" width="3" height="56" rx="1"></rect>
+    ))}
+  </svg>
+  <div class="text-muted flex justify-between pt-2 font-mono text-xs">
+    <span>21:14:27</span>
+    <span>21:15:16</span>
+  </div>
+  <figcaption class="text-muted mt-2 text-sm">
+    12 denied calls in 49 seconds, November 2, 2026
+  </figcaption>
+</figure>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 3.5rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  rect {
+    fill: var(--accent);
+  }
+</style>

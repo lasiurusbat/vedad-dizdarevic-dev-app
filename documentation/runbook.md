@@ -104,6 +104,16 @@ The Typst version is pinned in `.github/actions/setup-typst`. `cv/reference/` ho
 
 **Tried:** the CV was built and published through this path (2026-11-08).
 
+## Add an article
+
+An article solves one problem people search for, in English: `site/src/content/articles/<slug>.mdx`, served at `/articles/<slug>/` (schema in `site/src/content.config.ts`).
+
+1. Lead with the error text, put the fix first, and use only facts from the repos, logs or official docs. Replace names and IDs with `octo-org` examples.
+2. Write the `teaser` in both languages; the home page lists every article, newest first.
+3. Optional: a drawing of the thing that broke (`illustration`, a component in `site/src/components/articles/`, used in the page, `ArticleList.astro` and `ArticleLink.astro`) and an `outline` for the rail. The outline needs every h2 in order, or the build fails.
+4. Link it from the matching case study, in both languages, with `<ArticleLink slug="..." label="..." />`.
+5. After the deploy, request indexing in Search Console.
+
 ## Add a case study
 
 1. Write `site/src/content/case-studies/en/<slug>.mdx` and the German `de/<slug>.mdx` (schema in `site/src/content.config.ts`; the folder is the language). Facts come from the owner's notes in `case-studies/` only. DevOps first: platform before application, infrastructure figures as outcomes, honest Limitations section.

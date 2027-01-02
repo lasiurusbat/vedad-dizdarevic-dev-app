@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import type { APIRoute } from 'astro';
 import { locales, useTranslations, type Locale } from '../../i18n';
 import { getCaseStudies, slugOf } from '../../lib/caseStudies';
+import { getArticles } from '../../lib/articles';
 import { OWNER, ogImagePath } from '../../data/site';
 
 /** The picture a shared link shows, one per page and language, rendered with Typst at build time. */
@@ -10,6 +11,11 @@ interface Card {
   heading: string;
   detail: string;
   role: string;
+}
+
+function splitQuestion(title: string) {
+  const [, heading = title, detail = ''] = title.match(/^(.*?\?) (.*)$/) ?? [];
+  return { heading, detail };
 }
 
 export async function getStaticPaths() {
@@ -30,6 +36,13 @@ export async function getStaticPaths() {
         props: { lang, heading, detail: rest.join(': '), role: t.role },
       });
     }
+  }
+  for (const entry of await getArticles()) {
+    paths.push({
+      params: { name: nameOf(ogImagePath('en', entry.id)) },
+      // A question and its answer read well as the large line and the detail.
+      props: { lang: 'en', ...splitQuestion(entry.data.title), role: useTranslations('en').role },
+    });
   }
   return paths;
 }
